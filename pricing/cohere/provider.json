@@ -1,0 +1,21 @@
+{
+  "name": "Cohere",
+  "currency": "USD",
+  "region": "国际站",
+  "checked_on": "2026-12-24",
+  "source": "https://cohere.com/pricing",
+  "extra_sources": [
+    "https://docs.cohere.com/docs/models",
+    "https://docs.cohere.com/docs/command-a",
+    "https://docs.cohere.com/docs/command-r",
+    "https://docs.cohere.com/docs/command-r-plus",
+    "https://docs.cohere.com/docs/command-r7b",
+    "https://docs.cohere.com/docs/aya-expanse",
+    "https://docs.cohere.com/docs/deprecations"
+  ],
+  "aliases": {
+    "command-r": "command-r-03-2024",
+    "command-r-plus": "command-r-plus-04-2024"
+  },
+  "notes": "仅列公开的按量付费文本单价，不计试用额度和 Model Vault 专用算力。Command、Command Light、Command R 03-2024、Command R+ 04-2024 已弃用，Aya Expanse 8B 已退役，均保留历史参考价。"
+}

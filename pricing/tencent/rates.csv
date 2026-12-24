@@ -1,0 +1,9 @@
+model,tier,input,cached_input,output
+hy4-flash,标准,0.50,0.02,2.00
+hy4,标准,6.00,0.30,18.00
+hy3,标准,1.00,0.25,4.00
+hy-mt3-pro,标准,0.50,,2.00
+hy-mt3-plus,标准,0.50,,2.00
+hy-mt3-lite,标准,0.30,,1.20
+hunyuan-role-latest,标准,2.40,,9.60
+hy-role,标准,2.40,,9.60

@@ -1,0 +1,14 @@
+{
+  "name": "Tencent Hunyuan",
+  "checked_on": "2026-12-24",
+  "currency": "CNY",
+  "region": "Guangzhou",
+  "source": "https://cloud.tencent.com/document/product/1823/130055",
+  "extra_sources": [],
+  "aliases": {
+    "hy-mt2-pro": "hy-mt3-pro",
+    "hy-mt2-plus": "hy-mt3-plus",
+    "hy-mt2-lite": "hy-mt3-lite"
+  },
+  "notes": "TokenHub 广州站语言模型后付费。"
+}

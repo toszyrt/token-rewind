@@ -1,0 +1,28 @@
+{
+  "name": "Qwen",
+  "currency": "CNY",
+  "region": "中国内地（北京）",
+  "checked_on": "2026-12-24",
+  "source": "https://help.aliyun.com/zh/model-studio/model-pricing",
+  "extra_sources": [
+    "https://help.aliyun.com/zh/model-studio/context-cache",
+    "https://help.aliyun.com/zh/model-studio/qwen4-max",
+    "https://help.aliyun.com/zh/model-studio/model-depreciation",
+    "https://help.aliyun.com/zh/model-studio/qwq-plus",
+    "https://help.aliyun.com/zh/model-studio/qwen3-coder-plus-price-drop",
+    "https://help.aliyun.com/zh/model-studio/qwen3-coder-next",
+    "https://help.aliyun.com/zh/model-studio/qwen3-coder-480b-a35b-instruct",
+    "https://help.aliyun.com/zh/model-studio/qwen3-coder-30b-a3b-instruct",
+    "https://help.aliyun.com/zh/model-studio/qwen3-235b-a22b-instruct-2507",
+    "https://help.aliyun.com/zh/model-studio/qwen3-235b-a22b-thinking-2507",
+    "https://help.aliyun.com/zh/model-studio/qwen3-next-80b-a3b-thinking",
+    "https://help.aliyun.com/zh/model-studio/qwen3-30b-a3b-instruct-2507",
+    "https://help.aliyun.com/zh/model-studio/qwen3-30b-a3b-thinking-2507",
+    "https://help.aliyun.com/zh/model-studio/qwen3-30b-a3b"
+  ],
+  "aliases": {
+    "qwen4-max-preview": "qwen4-max",
+    "qwen3.8-max-preview": "qwen3.8-max"
+  },
+  "notes": "阿里云百炼华北2（北京）实时文本 API 原价，单位为人民币元/百万 tokens。按单次输入总量选档，K 为 1000，M 为 1000000。思考模式的输出含思维链，思考与非思考同价时合并列示。qwen3.7-plus 使用原价，未计限时八折。按官方支持清单分列隐式和显式缓存，命中读取分别按输入价的 20% 和 10% 计算，两种模式互斥，写入费另计。Qwen4 和部分 Qwen3.8 的实际比例需查询控制台，命中价留空。两个预览版别名按现行官方路由查价。历史档均已于 2026-10-10 下线，取百炼原模型页公开价格，部分链接已跳转到模型目录。qwen3-coder-plus 的历史档按 2025 年 7 月官方公告中折扣前的每千 token 原价乘 1000，含原缓存命中价。"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "OpenAI",
+  "checked_on": "2026-12-24",
+  "source": "https://developers.openai.com/api/docs/pricing.md",
+  "extra_sources": [
+    "https://developers.openai.com/api/docs/models/gpt-5-mini",
+    "https://developers.openai.com/api/docs/models/gpt-5.1-codex",
+    "https://developers.openai.com/api/docs/models/gpt-5.2-codex",
+    "https://developers.openai.com/api/docs/models/gpt-5.1-codex-max",
+    "https://developers.openai.com/api/docs/models/gpt-5-codex",
+    "https://developers.openai.com/api/docs/models/gpt-5.1-codex-mini",
+    "https://developers.openai.com/api/docs/models/gpt-5",
+    "https://developers.openai.com/api/docs/models/gpt-5-nano"
+  ],
+  "aliases": {},
+  "notes": "Standard 文本价。每次请求按包含缓存的输入总数分档，跨过 272000 时整次请求使用长上下文单价。空白的缓存命中价表示官方未列出。",
+  "currency": "USD",
+  "region": "Global"
+}

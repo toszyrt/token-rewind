@@ -1,0 +1,23 @@
+{
+  "name": "ByteDance Ark",
+  "checked_on": "2026-12-24",
+  "currency": "CNY",
+  "region": "Mainland China",
+  "source": "https://docs.volcengine.com/docs/ark/model-pricing?lang=zh",
+  "extra_sources": [
+    "https://docs.volcengine.com/docs/ark/model-list?lang=zh"
+  ],
+  "aliases": {
+    "doubao-seed-2.2-turbo": "doubao-seed-2-2-turbo-261215",
+    "doubao-seed-2.1-pro": "doubao-seed-2-1-pro-260915",
+    "doubao-seed-2.1-lite": "doubao-seed-2-1-lite-260915",
+    "doubao-seed-2.1-turbo": "doubao-seed-2-1-turbo-260628",
+    "doubao-seed-2.0-lite": "doubao-seed-2-0-lite-260428",
+    "doubao-seed-2.0-mini": "doubao-seed-2-0-mini-260428",
+    "doubao-seed-2.0-pro": "doubao-seed-2-0-pro-260215",
+    "doubao-seed-character": "doubao-seed-character-260628",
+    "doubao-seed-translation": "doubao-seed-translation-250915",
+    "coze-2.2-turbo": "coze-2-2-turbo-261215"
+  },
+  "notes": "火山方舟在线推理，按非音频 token 单价。分档为价格区间，具体版本的可用输入上限另见模型列表。系列简称仅作为查询别名。"
+}

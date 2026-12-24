@@ -1,0 +1,5 @@
+model,tier,input,cached_input,output
+deepseek-flash,低峰,1,0.02,4
+deepseek-flash,高峰,2,0.04,8
+deepseek-v4-pro,低峰,4.5,0.15,13.5
+deepseek-v4-pro,高峰,9,0.30,27

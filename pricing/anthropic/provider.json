@@ -1,0 +1,38 @@
+{
+  "name": "Anthropic",
+  "checked_on": "2026-12-24",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "extra_sources": [
+    "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+  ],
+  "aliases": {
+    "claude-fable-5.2": "claude-fable-5-2",
+    "claude-mythos-5.2": "claude-mythos-5-2",
+    "claude-fable-5.1": "claude-fable-5-1",
+    "claude-mythos-5.1": "claude-mythos-5-1",
+    "claude-opus-5.6": "claude-opus-5-6",
+    "claude-opus-5.5": "claude-opus-5-5",
+    "claude-opus-5-5-high": "claude-opus-5-5",
+    "claude-opus-4.8": "claude-opus-4-8",
+    "claude-opus-4.7": "claude-opus-4-7",
+    "claude-opus-4.6": "claude-opus-4-6",
+    "claude-opus-4.5": "claude-opus-4-5-20251101",
+    "claude-opus-4-5": "claude-opus-4-5-20251101",
+    "claude-opus-4.1": "claude-opus-4-1-20250805",
+    "claude-opus-4-1": "claude-opus-4-1-20250805",
+    "claude-opus-4": "claude-opus-4-20250514",
+    "claude-sonnet-5.6": "claude-sonnet-5-6",
+    "claude-sonnet-5.5": "claude-sonnet-5-5",
+    "claude-sonnet-4.6": "claude-sonnet-4-6",
+    "claude-sonnet-4.5": "claude-sonnet-4-5-20250929",
+    "claude-sonnet-4-5": "claude-sonnet-4-5-20250929",
+    "claude-sonnet-4": "claude-sonnet-4-20250514",
+    "claude-haiku-5.5": "claude-haiku-5-5",
+    "claude-haiku-4.5": "claude-haiku-4-5-20251001",
+    "claude-haiku-4-5": "claude-haiku-4-5-20251001"
+  },
+  "notes": "按全球标准文本 API 价格估算，每百万 token 以美元计价。缓存列仅计命中读取。Haiku 5.5 按单次请求的总输入量（含缓存读写）分档，超过 100000 token 时整次请求按高档计价。带 -high 后缀的别名采用同名基础型号的参考价。Mythos 仅限部分客户使用。Opus 4、4.1 和 Sonnet 4、4.5 已在 Claude API 退役，保留公开标价供历史记录参考。",
+  "currency": "USD",
+  "region": "Global"
+}

@@ -1,0 +1,2 @@
+model,tier,input,cached_input,output
+perplexity/hydra-1-flash,标准,0.15,0.03,0.50

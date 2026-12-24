@@ -1,0 +1,22 @@
+{
+  "name": "Google",
+  "checked_on": "2026-12-24",
+  "source": "https://aistudio.google.com/docs/pricing",
+  "extra_sources": [
+    "https://aistudio.google.com/docs/deprecations",
+    "https://aistudio.google.com/docs/changelog#03-09-2026",
+    "https://aistudio.google.com/docs/caching"
+  ],
+  "aliases": {
+    "gemini-4-argon": "gemini-4-carbon",
+    "gemini-3.7-flash": "gemini-3.8-flash",
+    "gemini-3.5-flash": "gemini-3.6-flash",
+    "gemini-3-pro-preview": "gemini-3.1-pro-preview",
+    "gemini-2.5-pro": "gemini-3.8-flash",
+    "gemini-2.5-flash": "gemini-3.5-flash-lite",
+    "gemini-4-neon-high": "gemini-4-neon"
+  },
+  "notes": "Gemini Developer API 标准付费层文本价。输出含思考 token，缓存列仅计命中读取。3.1 Pro 按单次请求的输入量分档。3.6 和 3.8 Flash 的价格适用至 2026-12-31。旧 ID 按核对日的官方重定向查价，历史账单可能不同。gemini-4-neon-high 是日志别名，按基础模型 gemini-4-neon 提供参考单价。",
+  "currency": "USD",
+  "region": "Global"
+}

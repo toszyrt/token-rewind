@@ -1,0 +1,4 @@
+model,tier,input,cached_input,output
+mimo-v2.6-pro,标准,3.00,0.025,6.00
+mimo-v2.6-flash,标准,1.00,0.02,2.00
+mimo-v2.6-pro-ultraspeed,标准,30.00,0.25,60.00

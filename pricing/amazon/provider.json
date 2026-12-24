@@ -1,0 +1,22 @@
+{
+  "name": "Amazon",
+  "currency": "USD",
+  "region": "美国东部 us-east-1",
+  "checked_on": "2026-12-24",
+  "source": "https://aws.amazon.com/bedrock/pricing/",
+  "extra_sources": [
+    "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json",
+    "https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html",
+    "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html",
+    "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html"
+  ],
+  "aliases": {
+    "us.amazon.nova-micro-v1:0": "amazon.nova-micro-v1:0",
+    "us.amazon.nova-lite-v1:0": "amazon.nova-lite-v1:0",
+    "us.amazon.nova-pro-v1:0": "amazon.nova-pro-v1:0",
+    "us.amazon.nova-premier-v1:0": "amazon.nova-premier-v1:0",
+    "us.amazon.nova-2-lite-v1:0": "amazon.nova-2-lite-v1:0",
+    "us.amazon.ergo-1.0": "amazon.ergo-1.0"
+  },
+  "notes": "按 Amazon Bedrock 美国东部（弗吉尼亚北部）标准按需目录的每千 token 单价乘以 1000。global. 指全球跨区域路由，us. 指美国境内路由。未指定路由时按美国费率参考。Ergo 仅支持跨区域推理。缓存写入、优先和低延迟服务另计。"
+}

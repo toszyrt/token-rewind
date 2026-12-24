@@ -1,0 +1,9 @@
+model,tier,input,cached_input,output
+amazon.nova-micro-v1:0,美国,0.035,0.00875,0.14
+amazon.nova-lite-v1:0,美国,0.06,0.015,0.24
+amazon.nova-pro-v1:0,美国,0.80,0.20,3.20
+amazon.nova-premier-v1:0,美国,2.50,0.625,12.50
+amazon.nova-2-lite-v1:0,美国,0.33,0.0825,2.75
+global.amazon.nova-2-lite-v1:0,全球,0.30,0.075,2.50
+amazon.ergo-1.0,美国,1.10,0.033,3.30
+global.amazon.ergo-1.0,全球,1.00,0.03,3.00

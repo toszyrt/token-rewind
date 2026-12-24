@@ -1,0 +1,16 @@
+model,tier,input,cached_input,output
+mistral-5-nano,标准,0.105,0.0125,0.30
+mistral-5-flash,标准,0.21,0.025,0.60
+mistral-large-4,标准,0.70,0.07,2.10
+mistral-small-2603,标准,0.15,,0.60
+ministral-14b-2512,标准,0.20,,0.20
+ministral-8b-2512,标准,0.15,,0.15
+ministral-3b-2512,标准,0.10,,0.10
+mistral-medium-3-5,标准,1.50,,7.50
+mistral-large-2512,标准,0.50,,1.50
+codestral-2508,标准,0.30,,0.90
+magistral-medium-2509,历史,2,,5
+magistral-small-2509,历史,0.50,,1.50
+devstral-2512,历史,0.40,,2
+labs-devstral-small-2512,历史,0.10,,0.30
+open-mistral-7b,历史,0.25,,0.25

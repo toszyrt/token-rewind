@@ -1,0 +1,72 @@
+{
+  "cursor": {
+    "name": "Cursor",
+    "commands": ["cursor-agent", "cursor"],
+    "markers": [".cursor", "Applications/Cursor.app"]
+  },
+  "windsurf": {
+    "name": "Windsurf",
+    "commands": ["windsurf"],
+    "markers": [".windsurf", "Applications/Windsurf.app"]
+  },
+  "kiro": {
+    "name": "Kiro",
+    "commands": ["kiro-cli", "kiro"],
+    "markers": [".kiro", "Applications/Kiro.app"]
+  },
+  "trae": {
+    "name": "Trae",
+    "commands": ["trae"],
+    "markers": [".trae", "Applications/Trae.app", "Applications/Trae CN.app"]
+  },
+  "qoder": {
+    "name": "Qoder",
+    "commands": ["qodercli"],
+    "markers": [".qoder", "Applications/Qoder.app"]
+  },
+  "aider": {
+    "name": "Aider",
+    "commands": ["aider"],
+    "markers": [".aider.conf.yml"]
+  },
+  "goose": {
+    "name": "Goose",
+    "commands": ["goose"],
+    "markers": [".config/goose", ".local/share/goose", "Applications/Goose.app"]
+  },
+  "openclaw": {
+    "name": "OpenClaw",
+    "commands": ["openclaw"],
+    "markers": [".openclaw", "Applications/OpenClaw.app"]
+  },
+  "droid": {
+    "name": "Droid",
+    "commands": ["droid"],
+    "markers": [".factory"]
+  },
+  "amp": {
+    "name": "Amp",
+    "commands": ["amp"],
+    "markers": [".config/amp", ".local/share/amp"]
+  },
+  "kilo_code": {
+    "name": "Kilo Code",
+    "commands": ["kilo", "kilocode"],
+    "markers": [".kilocode", ".kilo"]
+  },
+  "codebuddy": {
+    "name": "CodeBuddy",
+    "commands": ["codebuddy"],
+    "markers": [".codebuddy", "Applications/CodeBuddy.app"]
+  },
+  "qwen_code": {
+    "name": "Qwen Code",
+    "commands": ["qwen"],
+    "markers": [".qwen"]
+  },
+  "augment": {
+    "name": "Augment",
+    "commands": ["auggie"],
+    "markers": [".augment"]
+  }
+}

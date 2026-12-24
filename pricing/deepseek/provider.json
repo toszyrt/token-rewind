@@ -1,0 +1,13 @@
+{
+  "name": "DeepSeek",
+  "checked_on": "2026-12-24",
+  "currency": "CNY",
+  "region": "Mainland China",
+  "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "extra_sources": [],
+  "aliases": {
+    "deepseek-v4-flash": "deepseek-flash",
+    "deepseek-v4-flash-vision-exp": "deepseek-flash"
+  },
+  "notes": "北京时间工作日 9–12 时和 14–18 时为高峰，中国法定节假日及周末除外。"
+}

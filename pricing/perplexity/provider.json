@@ -1,0 +1,16 @@
+{
+  "name": "Perplexity",
+  "currency": "USD",
+  "region": "国际站",
+  "checked_on": "2026-12-24",
+  "source": "https://docs.perplexity.ai/docs/agent-api/models",
+  "extra_sources": [
+    "https://docs.perplexity.ai/docs/orchestrator/models",
+    "https://docs.perplexity.ai/docs/getting-started/pricing",
+    "https://docs.perplexity.ai/docs/resources/changelog"
+  ],
+  "aliases": {
+    "hydra-1-flash": "perplexity/hydra-1-flash"
+  },
+  "notes": "仅列自研 Hydra 的标准文本单价，Agent API 和 Orchestrator API 同价。搜索、网页抓取等工具另计。无平台前缀的日志标识按完整型号查价。"
+}

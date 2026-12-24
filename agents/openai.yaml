@@ -1,0 +1,4 @@
+interface:
+  display_name: "Token Rewind · Token 倒带"
+  short_description: "AI coding year in review · 中英文编程年报与像素海报"
+  default_prompt: "用 $token-rewind 把我今年的 AI 编程记录做成一张海报。"

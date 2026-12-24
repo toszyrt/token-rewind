@@ -1,0 +1,14 @@
+{
+  "name": "Moonshot AI",
+  "currency": "CNY",
+  "region": "中国内地",
+  "checked_on": "2026-12-24",
+  "source": "https://platform.kimi.com/docs/pricing/chat",
+  "extra_sources": [
+    "https://platform.kimi.com/docs/models",
+    "https://platform.kimi.com/docs/guide/kimi-k3-2-flash-quickstart",
+    "https://www.kimi.com/resources/model-api"
+  ],
+  "aliases": {},
+  "notes": "Kimi 开放平台按量价。K3.2 Flash 已公布单价，尚需联系销售。K2.6 和 K2.7 Code 系列仅供老用户，计划于 2026 年 12 月底下线。K3 缓存写入另计。此表不含 Kimi Code 会员权益。"
+}

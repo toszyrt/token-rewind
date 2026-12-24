@@ -1,0 +1,15 @@
+model,tier,input,cached_input,output
+gemini-4-carbon,标准,4.00,0.20,20.00
+gemini-4-neon,标准,3.00,0.15,15.00
+gemini-helium,标准,1.50,0.075,7.50
+gemini-4-hydrogen,标准,1.50,0.075,7.50
+gemini-3.8-flash,截至2026-12-31,0.75,0.075,3.75
+gemini-3.6-flash,截至2026-12-31,0.75,0.075,3.75
+gemini-3.5-flash-lite,标准,0.30,0.03,2.50
+gemini-3.1-pro-preview,输入≤200000,2.00,0.20,12.00
+gemini-3.1-pro-preview,输入>200000,4.00,0.40,18.00
+gemini-3.1-pro-preview-customtools,输入≤200000,2.00,0.20,12.00
+gemini-3.1-pro-preview-customtools,输入>200000,4.00,0.40,18.00
+gemini-3.1-flash-lite,标准,0.25,0.025,1.50
+gemini-3-flash-preview,标准,0.50,0.05,3.00
+gemini-2.5-flash-lite,标准,0.10,0.01,0.40

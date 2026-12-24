@@ -1,0 +1,14 @@
+{
+  "name": "UCloud 星图",
+  "url": "https://www.ucloud.cn/site/active/astraflow-credit",
+  "slogan": "{year} 辛苦了，提前领 {next_year} 算力。",
+  "action": "新客扫码领算力金",
+  "translations": {
+    "en": {
+      "name": "UCloud AstraFlow",
+      "slogan": "{year} done. Power up for {next_year}.",
+      "action": "New user offer"
+    }
+  },
+  "qr_correction": "L"
+}

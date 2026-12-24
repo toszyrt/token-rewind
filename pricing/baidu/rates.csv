@@ -1,0 +1,3 @@
+model,tier,input,cached_input,output
+ernie-5.1,输入≤32K,4,,18
+ernie-5.1,32K<输入≤128K,6,,22

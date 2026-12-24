@@ -1,0 +1,7 @@
+model,tier,input,cached_input,output
+minimax-m4,标准,5.00,0.30,20.00
+minimax-m4-highspeed,标准,10.00,0.60,40.00
+minimax-internal-model,标准,5.00,0.30,20.00
+minimax-m3.1-flash,标准,1.00,0.10,4.00
+minimax-m3,输入≤512K,2.10,0.42,8.40
+minimax-m3,输入>512K,4.20,0.84,16.80

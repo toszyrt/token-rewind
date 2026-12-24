@@ -1,0 +1,12 @@
+{
+  "name": "MiniMax",
+  "currency": "CNY",
+  "region": "中国内地",
+  "checked_on": "2026-12-24",
+  "source": "https://platform.minimax.cn/docs/pricing/overview",
+  "extra_sources": [
+    "https://platform.minimax.cn/docs/guides/models-intro"
+  ],
+  "aliases": {},
+  "notes": "官方语言模型按量价。M3 为历史型号，列出永久五折后的标准服务价，按单次输入长度分档。未列优先服务和第三方模型。"
+}

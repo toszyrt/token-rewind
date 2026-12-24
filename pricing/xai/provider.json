@@ -1,0 +1,9 @@
+{
+  "name": "xAI",
+  "checked_on": "2026-12-24",
+  "source": "https://docs.grok.com/developers/pricing",
+  "aliases": {},
+  "notes": "全球标准文本价。单次提示达到 200000 tokens 时整次按长上下文价。指定美国区域端点的附加费未计入。",
+  "currency": "USD",
+  "region": "Global"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Meta",
+  "currency": "USD",
+  "region": "国际站",
+  "checked_on": "2026-12-24",
+  "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+  "extra_sources": [
+    "https://dev.meta.ai/help/billing/api-bill",
+    "https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1"
+  ],
+  "aliases": {},
+  "notes": "按 Meta Model API 标准模式计价。Muse Ember 1.0 按单次请求的输入量分档，含缓存和续接对话，超过 200000 token 时整次请求使用高档单价。其他所列型号没有长上下文加价。联网搜索另计。"
+}

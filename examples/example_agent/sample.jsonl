@@ -1,0 +1,2 @@
+{"session":"fixture","response":"a","time":"2025-05-01T09:00:00Z","total":27,"cache_read":8,"model":"toy","prompt":"never-export"}
+{"session":"child-fixture","response":"b","time":"2025-05-01T09:01:00Z","total":13,"cache_read":4,"model":"toy-mini","child":true}

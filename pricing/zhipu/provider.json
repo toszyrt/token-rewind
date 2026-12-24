@@ -1,0 +1,12 @@
+{
+  "name": "智谱 AI",
+  "currency": "CNY",
+  "region": "中国内地",
+  "checked_on": "2026-12-24",
+  "source": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+  "extra_sources": [
+    "https://docs.bigmodel.cn/cn/guide/start/model-overview"
+  ],
+  "aliases": {},
+  "notes": "智谱开放平台按量价。长度按单次请求分档，GLM-4.7 和 GLM-4.5-Air 在输入不足 32K 时还需按输出长度分档。含支持文本对话的多模态型号。空白表示未列缓存命中价或不支持缓存，0 表示明确免费。缓存存储费用和订阅权益另计。"
+}

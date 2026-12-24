@@ -1,0 +1,12 @@
+{
+  "name": "Z.ai",
+  "currency": "USD",
+  "region": "国际站",
+  "checked_on": "2026-12-24",
+  "source": "https://docs.z.ai/guides/overview/pricing",
+  "extra_sources": [
+    "https://docs.z.ai/guides/overview/overview"
+  ],
+  "aliases": {},
+  "notes": "仅收录内地表未覆盖的 Z.ai 公开型号。空白表示未列缓存命中价或不支持缓存，0 表示明确免费。缓存存储费用和订阅权益另计。"
+}

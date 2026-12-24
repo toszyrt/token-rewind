@@ -1,0 +1,13 @@
+{
+  "name": "Inception",
+  "currency": "USD",
+  "region": "国际站",
+  "checked_on": "2026-12-24",
+  "source": "https://docs.inceptionlabs.ai/get-started/models",
+  "extra_sources": [
+    "https://docs.inceptionlabs.ai/",
+    "https://www.inceptionlabs.ai/blog/introducing-mercury-3"
+  ],
+  "aliases": {},
+  "notes": "按未打折的标准价列示。核对日 Mercury 3 的首发优惠为标准价的五折。Mercury Edit 2 用于代码补全及编辑。官方公告 API 可用至 2026-12-28。"
+}

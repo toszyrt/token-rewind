@@ -1,0 +1,5 @@
+model,tier,input,cached_input,output
+mercury-3,标准,0.20,0.02,0.70
+mercury-2.5,标准,0.20,0.02,0.75
+mercury-2,标准,0.25,0.025,0.75
+mercury-edit-2,标准,0.25,0.025,0.75

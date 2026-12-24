@@ -1,0 +1,10 @@
+{
+  "name": "Baidu ERNIE",
+  "checked_on": "2026-12-24",
+  "currency": "CNY",
+  "region": "Mainland China",
+  "source": "https://cloud.baidu.com/doc/qianfan-docs/s/Jm8r1826a",
+  "extra_sources": [],
+  "aliases": {},
+  "notes": "千帆在线推理按元/千 tokens 标示，已乘 1000。未列出 5.1 缓存价。"
+}
