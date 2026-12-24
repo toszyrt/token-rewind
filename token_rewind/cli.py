@@ -24,8 +24,8 @@ from .pricing import price_table
 def _parser(catalog: Catalog) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=text(
-            "统计本机 AI 编程年报，或从已有汇总生成海报。",
-            "Create a local AI coding report or redraw a saved summary.",
+            "统计 AI 编程年报，默认用已配置的账号补录本机缺失的日期。",
+            "Create a coding report. Configured accounts fill missing dates by default.",
         ),
         add_help=False,
         allow_abbrev=False,
@@ -58,7 +58,7 @@ def _parser(catalog: Catalog) -> argparse.ArgumentParser:
         type=Path,
         help=text("输出目录", "output directory"),
     )
-    scan = parser.add_argument_group(text("本机统计", "local records"))
+    scan = parser.add_argument_group(text("数据来源", "data sources"))
     scan.add_argument(
         "--year",
         type=int,
@@ -87,15 +87,24 @@ def _parser(catalog: Catalog) -> argparse.ArgumentParser:
         action="store_true",
         help=text("只导出 JSON 和 Markdown", "write JSON and Markdown only"),
     )
-    scan.add_argument(
+    access = scan.add_mutually_exclusive_group()
+    access.add_argument(
+        "--offline",
+        action="store_true",
+        help=text(
+            "仅用本机记录和导入文件，跳过所有账号查询",
+            "skip all account queries and use only local data and files",
+        ),
+    )
+    access.add_argument(
         "--account",
         action="extend",
         nargs="+",
         default=[],
         choices=tuple(catalog.accounts()),
         help=text(
-            "只从指定账号补录缺少的用量日，默认离线",
-            "opt in to missing-day backfill from selected accounts (default: offline)",
+            "只查询指定助手的账号，替代自动选择",
+            "query only the named accounts instead of automatic selection",
         ),
     )
     scan.add_argument(
@@ -157,6 +166,14 @@ def _load(path: Path) -> Report:
     return report
 
 
+def _account_selection(args: argparse.Namespace) -> tuple[str, ...] | None:
+    if args.account:
+        return tuple(dict.fromkeys(args.account))
+    if args.offline or args.home is not None or args.history:
+        return ()
+    return None
+
+
 def _report(args: argparse.Namespace, catalog: Catalog) -> Report:
     if args.from_summary:
         if args.only or args.year is not None or args.tz or args.home or args.summary_only:
@@ -189,7 +206,7 @@ def _report(args: argparse.Namespace, catalog: Catalog) -> Report:
         now,
         args.only,
         catalog=catalog,
-        accounts=tuple(dict.fromkeys(args.account)),
+        accounts=_account_selection(args),
         histories=dict(args.history),
     )
 
@@ -202,7 +219,7 @@ def _summary(report: Report, out: Path) -> None:
     stem.with_suffix(".md").write_text(markdown(report), encoding="utf-8")
 
 
-def _status(report: Report) -> None:
+def _status(report: Report, *, saved: bool = False) -> None:
     print(
         f"{report['year']} · {amount(report['tokens'])} tokens · "
         + text(
@@ -230,7 +247,13 @@ def _status(report: Report) -> None:
         )
     for source in report["sources"]:
         if "account" in source:
-            print(f"{source['name']}  {coverage_line(source)}")
+            if source["account"]["basis"] == "file":
+                origin = text("导入文件", "File import")
+            elif saved:
+                origin = text("已保存的账号记录", "Saved account data")
+            else:
+                origin = text("账号查询", "Account lookup")
+            print(f"{source['name']}  {origin} · {coverage_line(source)}")
         if source["status"] != "absent":
             print(f"{source['name']}  {source_label(source)}  {amount(source['tokens'])} tokens")
         for reason, n in source["skipped"].items():
@@ -331,7 +354,7 @@ def _run(argv):
         return
     if args.list:
         print(text("计量适配器  ", "Adapters  ") + "  ".join(catalog.harnesses))
-        print(text("账号补录（可选）  ", "Optional accounts  ") + "  ".join(catalog.accounts()))
+        print(text("账号补录  ", "Account providers  ") + "  ".join(catalog.accounts()))
         print(text("本机仅检测  ", "Local detection only  ") + "  ".join(catalog.detection_only()))
         print(text("模板  ", "Templates  ") + "  ".join(catalog.templates))
         print(text("赞助商  ", "Sponsors  ") + "  ".join(sponsors.discover()))
@@ -344,7 +367,18 @@ def _run(argv):
         out.mkdir(parents=True, exist_ok=True)
         if not args.from_summary:
             _summary(report, out)
-        _status(report)
+        if (
+            not args.from_summary
+            and _account_selection(args) is None
+            and not any("account" in s for s in report["sources"])
+        ):
+            print(
+                text(
+                    "账号查询 · 未发现可自动查询的来源，仅使用本机数据",
+                    "Account lookup · no eligible sources, using local records only",
+                )
+            )
+        _status(report, saved=bool(args.from_summary))
         if not args.summary_only:
             _poster(report, out, args, catalog)
     except ValueError as exc:

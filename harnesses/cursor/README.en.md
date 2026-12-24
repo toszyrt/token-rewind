@@ -2,14 +2,14 @@
 
 [简体中文](README.md)
 
-Cursor supplies daily token totals for one team member. The default scan only detects installation traces. This feature requires team API access. A personal subscription login alone cannot provide it.
+Cursor supplies daily token totals for one team member. Local detection checks installation traces. With both variables below configured, regular scans automatically try the Cursor account API. This feature requires team API access. A personal subscription login alone cannot provide it.
 
 Set both environment variables with your local secret manager. Keep the key out of prompts and command lines.
 
 - `TOKEN_REWIND_CURSOR_KEY` holds a team API key with the `read:*` scope.
 - `TOKEN_REWIND_CURSOR_USER_ID` holds your own `user_…` member ID for that team. Ask your administrator for it. Email addresses and numeric IDs do not work.
 
-Run this from the project root to include Cursor usage in your report.
+To query only the Cursor account while retaining other assistants’ local records, run this from the project root.
 
 ```sh
 python3 -B -m token_rewind --lang en --account cursor

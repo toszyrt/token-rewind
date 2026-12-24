@@ -4,7 +4,7 @@
 
 默认语言为中文（`--lang zh`）。使用 `--lang en` 导出英文报告时，`--only` 的 ID 和计量口径保持一致。新增静态提示可使用 [text(zh, en)](../token_rewind/i18n.py) 选择语言。
 
-`--only` 和离线导入 `--history` 接受全部 24 个助手 ID。运行 `--list` 查看清单。默认只读本机。点击下表中的名称查看来源与限制，点击 ID 查看读取代码。
+`--only` 和离线导入 `--history` 接受全部 24 个助手 ID。运行 `--list` 查看清单。默认尝试用已有授权补齐账号用量，加 `--offline` 禁止查询账号。点击下表中的名称查看来源与限制，点击 ID 查看读取代码。
 
 ## 本机可读取用量
 
@@ -27,9 +27,9 @@ Cline 和 Roo Code 共享 [编辑器日志解析](./_shared/cline_logs.py)。Cod
 
 [detection_only.json](detection_only.json) 按 ID 记录命令和本地目录。命令仅用于检查是否存在。可能残留卸载前的配置，无法推断实际使用情况。有同名计量适配器时优先计量。
 
-## 可选账号补录
+## 账号补录
 
-`--account` 可为 [Codex](codex/account.py)、[GitHub Copilot](copilot/account.py)、[Claude Code](claude_code/account.py)、[OpenCode](opencode/account.py) 和 [Cursor 团队成员](cursor/README.md)补齐缺失日期。Cursor 本机仅检测安装痕迹。使用前请核对[账号权限、日期范围与重复计数风险](../docs/accounts.md)。
+自动补录支持 [Codex](codex/account.py)、[GitHub Copilot](copilot/account.py)、[Claude Code](claude_code/account.py)、[OpenCode](opencode/account.py) 和 [Cursor 团队成员](cursor/README.md)。用 `--account` 指定要查询的账号。Cursor 本机仅检测安装痕迹。使用前请核对[账号权限、日期范围与重复计数风险](../docs/accounts.md)。
 
 ## 增加助手
 

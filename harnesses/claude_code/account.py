@@ -1,4 +1,4 @@
-"""Opt-in, single-user Claude Code totals from Anthropic's usage analytics API.
+"""Single-user Claude Code totals from Anthropic's usage analytics API.
 
 https://platform.claude.com/docs/en/api/beta/organization/analytics/usage/list
 """
@@ -18,6 +18,10 @@ DAY_BASIS = "local"
 _HOUR = timedelta(hours=1)
 _DAY = timedelta(days=1)
 _MAX_BYTES = 2 * 1024 * 1024
+
+
+def auto_available(*, detected: bool) -> bool:
+    return bool(os.getenv("ANTHROPIC_ADMIN_KEY") and os.getenv("TOKEN_REWIND_CLAUDE_ACTOR_ID"))
 
 
 def _request(query, key):

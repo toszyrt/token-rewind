@@ -31,6 +31,10 @@ _METERS = (
 )
 
 
+def auto_available(*, detected: bool) -> bool:
+    return bool(os.getenv("TOKEN_REWIND_CURSOR_KEY") and os.getenv("TOKEN_REWIND_CURSOR_USER_ID"))
+
+
 def _request(query, auth):
     path = "/v2/teams/billing-items?" + urlencode(query)
     with closing(HTTPSConnection("api.cursor.com", timeout=15)) as conn:

@@ -1,6 +1,6 @@
 ---
 name: token-rewind
-description: Generate an AI coding year-in-review poster from local Codex, Claude Code, Antigravity and other harness logs. Optionally fill gaps from an account or saved report. Look up API prices or extend Token Rewind. 用于本机 AI 编程年报、换机补录、年度像素海报、助手和模型用量盘点、API 单价查询及适配器、模板和赞助商扩展。支持中文和英文。
+description: Generate an AI coding year-in-review poster from local Codex, Claude Code, Antigravity and other harness logs. Automatically fill missing days using existing account access, or import a saved report. Look up API prices or extend Token Rewind. 用于本机 AI 编程年报、换机补录、年度像素海报、助手和模型用量盘点、API 单价查询及适配器、模板和赞助商扩展。支持中文和英文。
 ---
 
 # Token Rewind · Token 倒带
@@ -15,7 +15,7 @@ Use the user's explicit output language first. Otherwise follow the language of 
 
 ## 运行环境
 
-使用技能目录里的 `scripts/wrapped.py`。下文示例从技能根目录执行。其他目录调用时将脚本路径换成绝对路径，并把 `--out` 设为当前任务的交付目录。使用 Python 3.11+。默认离线运行，模板自带字体和画面。
+使用技能目录里的 `scripts/wrapped.py`。下文示例从技能根目录执行。其他目录调用时将脚本路径换成绝对路径，并把 `--out` 设为当前任务的交付目录。使用 Python 3.11+。模板自带字体和画面。普通年报要重新扫描本机并尝试查询已有授权的账号。用户要求仅用本机或离线时加 `--offline`。
 
 ## 生成年报
 
@@ -40,16 +40,19 @@ python3 -B scripts/wrapped.py --year 2026 --tz Asia/Shanghai --only codex claude
 python3 -B scripts/wrapped.py --from-summary examples/report.json --template shell-pixel --out wrapped/demo
 ```
 
-## 按需补录
+## 自动补录与离线模式
 
-默认仅扫描本机。仅当用户明确要求查询某个助手的账号用量时，才为该助手传 `--account` 联网。`--only` 只限定扫描范围。只用现有授权，不自动登录或变更权限，不在聊天中索要密钥，不上传本机记录。缺少权限时保留本机结果，告知用户缺少什么。旧机器的文件可通过 `--history` 离线导入。[支持范围和示例](docs/accounts.md)。
+- 普通年报直接运行上面的默认命令，无需加 `--account`。不要给当前用户目录加 `--home`，也不要用旧汇总代替扫描。只用已有授权，不自动登录、变更权限、在聊天中索要密钥或上传本机日志。
+- `--only` 同时限定扫描和账号范围。`--account` 指定要查询的账号并替换自动选择，与 `--offline` 互斥。用 `--history` 导入旧机器的文件。传入 `--home` 或 `--history` 时默认离线。列清单、查单价和重绘海报始终离线。[支持范围和示例](docs/accounts.md)。
 
 ```sh
 python3 -B scripts/wrapped.py --lang zh --account codex --out /path/to/report/combined
 python3 -B scripts/wrapped.py --lang zh --history antigravity /path/to/old.json --out /path/to/report/combined
 ```
 
-核对补入量、跳过的重叠日期和失败原因。同一助手同一天优先本机计量。补入的每日总量不提供会话、模型、小时、缓存或费用明细。已计价的 token 数只在明细中列出。
+生成图片后也要核对控制台的账号查询结果和 Markdown 来源表或 JSON 的 `sources[].account`。如环境限制网络或客户端运行导致接口不可用，按当前环境的授权流程取得访问权限后重试原命令一次。尊重离线要求，不得绕过限制。未登录、缺少权限或仍失败时保留本机结果并说明原因。
+
+交付时说明各账号补入的天数、用量和跳过的重叠日期。没有可自动查询的来源时说明仅使用本机记录。同一助手同一天优先本机计量。补入的每日总量不提供会话、模型、小时、缓存或费用明细。已计价的 token 数只在明细中列出。
 
 ## 查询 API 单价
 

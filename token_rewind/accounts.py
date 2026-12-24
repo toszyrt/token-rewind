@@ -1,4 +1,4 @@
-"""Opt-in, per-harness daily history. No local events or session IDs reach a provider."""
+"""Per-harness daily history. No local events or session IDs reach a provider."""
 
 import csv
 import json
@@ -20,7 +20,10 @@ def explain(reason):
         "unsupported": text(
             "该账号或日期范围没有可用的用量接口", "Unsupported account or date range"
         ),
-        "unavailable": text("账号接口不可用", "Account service unavailable"),
+        "unavailable": text(
+            "账号接口不可用，请检查网络和客户端运行权限",
+            "Account service unavailable. Check network access and client permissions.",
+        ),
         "empty": text("所选年份未返回有效日用量", "No daily usage returned for this year"),
     }.get(reason, text("来源不可用", "Source unavailable"))
 
@@ -84,7 +87,7 @@ def _valid_days(raw, year, now, tz, basis):
     return days
 
 
-def supplement(sink, catalog, now, history=None):
+def supplement(sink, providers, now, history=None, *, automatic=False):
     """Validate a whole result before merging. Prefer local metering, even on partial days."""
     basis = "file" if history is not None else "service"
     info = {"basis": basis, "reported_tokens": 0, "reported_days": 0, "added": {}, "error": None}
@@ -92,7 +95,12 @@ def supplement(sink, catalog, now, history=None):
         if history is not None:
             raw = _history(history, sink.id)
         else:
-            module = import_module(catalog.accounts()[sink.id])
+            module = import_module(providers[sink.id])
+            if automatic:
+                # A new plugin stays manual until it declares a local readiness check.
+                ready = getattr(module, "auto_available", None)
+                if ready is None or ready(detected=sink.detected) is not True:
+                    return
             basis = getattr(module, "DAY_BASIS", "service")
             if basis not in ("local", "utc", "service"):
                 raise AccountError("invalid")

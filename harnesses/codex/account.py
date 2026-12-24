@@ -10,6 +10,10 @@ from token_rewind.accounts import AccountError
 DAY_BASIS = "service"
 
 
+def auto_available(*, detected: bool) -> bool:
+    return shutil.which("codex") is not None
+
+
 def _send(server, request):
     server.stdin.write(json.dumps(request).encode() + b"\n")
     server.stdin.flush()

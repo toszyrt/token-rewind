@@ -2,7 +2,7 @@
 
 [简体中文](metrics.md)
 
-Token Rewind scans standard log locations in your profile offline by default. Use `--home` for a synthetic profile or an offline copy. Only `--account` queries named services and may invoke a signed-in client. `--history` reads a local summary or CSV. Usage and conversation text can share a JSONL record. Exports include aggregate counts, dates, assistant and model identifiers, and fixed diagnostics. Deleted logs, remote history and unsupported formats can leave gaps.
+Token Rewind scans standard log locations in your profile and tries to fill missing dates from [authorized accounts](accounts.en.md) by default. Use `--offline` to skip account queries. Both `--home` for an alternate profile and `--history` for a local summary or CSV disable automatic queries. Usage and conversation text can share a JSONL record. Exports include aggregate counts, dates, assistant and model identifiers, and fixed diagnostics. Deleted logs, remote history and unsupported formats can leave gaps.
 
 Check the [harness index](../harnesses/README.en.md) for each adapter's paths, deduplication rules and limitations. Use `--list` to inspect supported sources and `--only` to select them. An installation trace alone provides no usage estimate.
 

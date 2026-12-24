@@ -46,7 +46,7 @@ class Catalog:
         return tuple(self.harnesses) + tuple(self.detection_only())
 
     def accounts(self) -> dict[str, str]:
-        """An opt-in account may be available before a local reader exists."""
+        """An account may be available before a local reader exists."""
         known = self.source_ids()
         return {k: v for k, v in _packages("harnesses", "account").items() if k in known}
 

@@ -2,14 +2,14 @@
 
 [English](README.en.md)
 
-Cursor 仅支持按团队成员补录每日 token 总量。默认只检测安装痕迹。此功能需要团队 API 权限，个人订阅登录无法使用。
+Cursor 仅支持按团队成员补录每日 token 总量。本机只检测安装痕迹。配置以下两个变量后，普通年报会自动尝试查询 Cursor 账号。此功能需要团队 API 权限，个人订阅登录无法使用。
 
 请通过本机的密钥管理工具设置两个环境变量，避免把密钥粘贴进提示词或命令行。
 
 - `TOKEN_REWIND_CURSOR_KEY` 使用具有 `read:*` 权限的团队 API 密钥。
 - `TOKEN_REWIND_CURSOR_USER_ID` 填写本人在该团队的 `user_…` 成员 ID。可向管理员索取，邮箱和数字 ID 无效。
 
-在项目根目录运行以下命令，为年报补录 Cursor 用量。
+若只希望查询 Cursor 账号，保留其他助手的本机记录，在项目根目录运行以下命令。
 
 ```sh
 python3 -B -m token_rewind --account cursor

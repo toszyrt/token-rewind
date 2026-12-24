@@ -8,7 +8,7 @@ Honor the user's explicit output language first. Otherwise follow the natural la
 
 ## Generate a report
 
-Run the bundled script with Python 3.11 or newer. Examples assume the skill root. From another working directory, use an absolute script path and set `--out` to the task's output directory. The default scan runs offline.
+Run the bundled script with Python 3.11 or newer. Examples assume the skill root. From another working directory, use an absolute script path and set `--out` to the task's output directory. For a regular report, run a fresh scan with automatic account lookups. Add `--offline` for a local-only request.
 
 ```sh
 python3 -B scripts/wrapped.py --lang en --out /path/to/report
@@ -31,16 +31,19 @@ python3 -B scripts/wrapped.py --lang en --year 2026 --tz Asia/Shanghai --only co
 python3 -B scripts/wrapped.py --lang en --from-summary examples/report.json --template shell-pixel --out wrapped/demo
 ```
 
-## Fill gaps on request
+## Automatic lookups and offline mode
 
-Use `--account` only when the user explicitly asks to query a named assistant’s account. `--only` selects local sources and grants no network access. Use existing authorization. Never sign in automatically, change permissions, ask for secrets in chat or upload local records. If access is missing, keep local results and explain the gap. Use `--history` for an offline import from an old computer. See [coverage and examples](docs/accounts.en.md).
+- Use the default command above for an ordinary report. Omit `--home` for the current profile and reserve saved summaries for redraws. Use existing access only. Never sign in automatically, change permissions, ask for secrets in chat or upload local logs.
+- `--only` limits both scans and lookups. `--account` replaces automatic selection and conflicts with `--offline`. Use `--history` to import an old computer's records. Both `--home` and `--history` default to offline mode. Listing, pricing and redrawing always run offline. See [coverage and examples](docs/accounts.en.md).
 
 ```sh
 python3 -B scripts/wrapped.py --lang en --account codex --out /path/to/report/combined
 python3 -B scripts/wrapped.py --lang en --history antigravity /path/to/old.json --out /path/to/report/combined
 ```
 
-Check added tokens, skipped dates and failures. Local measurements take precedence per assistant and date. Imported days supply no session, model, hourly, cache or cost details. Keep the priced token count in the detailed report only.
+Even after a PNG is created, check the console and the Markdown source table or JSON `sources[].account`. If network or client restrictions prevented a lookup, use the environment's approval process and retry the same command once after access is granted. Honor offline requests and never bypass restrictions. For missing access or persistent errors, keep local results and explain the gap.
+
+Report added days, tokens and skipped dates for each account. If none were eligible, say the scan used local data only. Local measurements take precedence per assistant and date. Imported days supply no session, model, hourly, cache or cost details. Keep the priced token count in the detailed report only.
 
 ## Look up API prices
 

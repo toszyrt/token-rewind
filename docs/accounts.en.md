@@ -2,9 +2,14 @@
 
 [简体中文](accounts.md) · [Project home](../README.en.md) · [Counting rules](metrics.en.md)
 
-Scans run offline by default. Run one of these commands from the project root. `--account` queries only the named services. Use `--only` to restrict the local scan. Token Rewind never sends local logs or reports to a provider.
+Run `python3 -B -m token_rewind --lang en` from the project root. Token Rewind reads local logs, then tries account queries using existing access. It never signs in automatically, changes permissions or uploads logs or reports.
+
+- Codex needs the `codex` command. GitHub Copilot needs both a detected Copilot installation or profile and the `gh` command. Claude Code, OpenCode and Cursor each need a configured key and your user ID.
+- `--only` limits local scans and automatic account queries. `--account` replaces automatic selection with the named accounts. When using both, include all requested accounts in `--only`.
+- `--offline` disables account queries and cannot be combined with `--account`. The `--home` and `--history` options disable automatic queries but allow explicit `--account` selections. The `--list`, `--prices` and `--from-summary` commands always run offline.
 
 ```sh
+python3 -B -m token_rewind --lang en --offline
 python3 -B -m token_rewind --lang en --account codex
 python3 -B -m token_rewind --lang en --account codex copilot
 python3 -B -m token_rewind --lang en --account claude_code opencode
@@ -52,4 +57,6 @@ date,tokens
 
 For each assistant, any local token count takes precedence for the whole day, even if the local record is incomplete. Account imports also check overlaps using the service’s date basis. UTC reports skip today and dates that cross the report year. File imports retain their original dates and cannot shift usage between time zones.
 
-Daily totals cannot recover sessions, hours, models, cache details or per-request costs. Compare the merged report in `wrapped/combined/` with the local report in `wrapped/`. Check added tokens, overlapping days and failures. A failed query leaves local results intact.
+Daily totals cannot recover sessions, hours, models, cache details or per-request costs. Regular reports, including automatic imports, go to `wrapped/`. Explicit `--account` or `--history` selections use `wrapped/combined/`. An explicit `--out` always takes precedence.
+
+Check the terminal or Markdown report for added tokens, skipped dates and failures. A failed query leaves available results intact. To compare local usage separately, run `python3 -B -m token_rewind --lang en --offline --out wrapped/local`.

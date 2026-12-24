@@ -48,7 +48,7 @@ class AccountTests(unittest.TestCase):
             main([*args, *options])
         return output.getvalue()
 
-    def test_default_scan_is_offline_and_merges_only_missing_days_per_assistant(self):
+    def test_custom_home_is_offline_and_merges_only_missing_days_per_assistant(self):
         self.local_log()
         original = self.scan()
         self.codex.assert_not_called()

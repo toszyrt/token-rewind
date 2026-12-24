@@ -24,6 +24,12 @@ _COUNTS = (
 _REQUIRED = {"day", "user_type", "user_id", "provider", "model", *_COUNTS}
 
 
+def auto_available(*, detected: bool) -> bool:
+    return bool(
+        os.getenv("TOKEN_REWIND_OPENCODE_KEY") and os.getenv("TOKEN_REWIND_OPENCODE_USER_ID")
+    )
+
+
 def _download(key: str, member: str) -> bytes:
     # HTTPSConnection verifies the certificate and never follows a redirect with the key.
     query = urlencode({"range": "90d", "user_id": member})

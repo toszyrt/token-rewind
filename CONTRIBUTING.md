@@ -56,7 +56,7 @@ python3 -B -m unittest harnesses.example_agent.test_adapter
 
 把目录和 `adapter.py` 里的 `ID` 同步改为新助手 ID，更新展示名 `NAME`。实现 `scan(home, sink)`，仅在可信的本地位置读日志或用只读模式打开数据库。
 
-- `home` 是用户目录的 Path。检测到数据源时调用 `sink.found()`。可省略 COMMANDS 和 MARKERS。它们只用来判断程序或配置是否存在，扫描器不会运行这些助手。仅希望检测存在时，在 [检测清单](harnesses/detection_only.json) 添加一项即可。若将来有同名适配器，优先用适配器。
+- `home` 是用户目录的 Path。检测到数据源时调用 `sink.found()`。可省略 COMMANDS 和 MARKERS。它们只用来判断程序或配置是否存在，本机检测不会启动助手。仅希望检测存在时，在 [检测清单](harnesses/detection_only.json) 添加一项即可。若将来有同名适配器，优先用适配器。
 - 每个已去重的事件调用 `sink.emit(session, timestamp, tokens=None, model=None, *, child=False, active=True, cached=None)`。时间使用带时区的 ISO 8601、aware datetime 或 Unix 秒数，毫秒先除以 1000。统一由统计层筛选时区和年度。使用明确角色与标志区分子代理、用户会话及后台作业。
 - 可选的 `split=TokenSplit(uncached, cached, output, cache_write)` 提供单次请求的费用分项。四项之和必须等于 `tokens`，输入含缓存时先扣除重叠。仅有跨请求累计值或口径不清时省略 `split`。分档见 [tiers.py](token_rewind/tiers.py)，累计和换算见 [cost.py](token_rewind/cost.py)。
 - `session` 是助手内稳定的字符串标识。只保留在进程内。一次调用的 `tokens` 是已经合并输入和输出的非负整数增量。缺少计量时传 `None`。缓存读取若已包含在总量里，用 `cached` 标记其子集。不要再加一次。先处理累计快照、回退、分叉与重复归档，之后再上报。不要拿上下文长度、配额、模型窗口或磁盘大小估算。
@@ -68,8 +68,9 @@ python3 -B -m unittest harnesses.example_agent.test_adapter
 
 ## 为助手添加账号补录
 
-本机 `adapter.py` 始终离线。可选的 `harnesses/<id>/account.py` 仅在用户通过 `--account` 指定该助手时加载。参照 [OpenCode](harnesses/opencode/account.py) 和[合并逻辑](token_rewind/accounts.py)。
+本机 `adapter.py` 始终离线。账号补录放在可选的 `harnesses/<id>/account.py` 中。参照 [OpenCode](harnesses/opencode/account.py) 和[合并逻辑](token_rewind/accounts.py)。
 
+- 如需自动补录，实现 `auto_available(*, detected: bool) -> bool`。`detected` 表示本机是否检测到该助手。模块加载和此函数只做本机检查，禁止联网。未实现该函数时，只有用户通过 `--account` 指定该助手才查询。
 - 实现 `fetch(year, now, tz) -> dict[str, int]`，返回个人每日用量，键为 `YYYY-MM-DD`，值为非负整数。用 `DAY_BASIS` 声明日期口径，`local` 为报告时区，`utc` 为 UTC，`service` 为服务原始日期。由核心去重，不伪造会话事件。
 - 仅用已有的只读访问权限，限定单个用户和助手，设置超时。禁止自动登录、变更权限、上传本机记录或输出凭据。失败用 `AccountError` 返回 `auth`、`unsupported`、`invalid` 或 `unavailable`。
 - 在 `test_account.py` 中模拟请求，覆盖身份过滤、日期边界和异常响应。在[补录指南](docs/accounts.md)中提供官方链接、所需权限和限制。

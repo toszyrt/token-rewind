@@ -29,10 +29,15 @@ def collect(
     only: list[str] | None = None,
     *,
     catalog: Catalog | None = None,
-    accounts: tuple[str, ...] = (),
+    accounts: tuple[str, ...] | None = None,
     histories: dict[str, Path] | None = None,
 ) -> Report:
+    """None auto-selects providers on the current profile. An empty tuple forces offline."""
     catalog = catalog or Catalog.discover()
+    histories = histories or {}
+    automatic = accounts is None and not histories and home == Path.home().resolve()
+    providers = catalog.accounts() if automatic or accounts else {}
+    requested = set(providers if automatic else accounts or ()) | set(histories)
     sinks = []
     for key in catalog.harnesses:
         if only and key not in only:
@@ -53,9 +58,9 @@ def collect(
             sink.skip(f"适配器失败（{type(exc).__name__}），该来源未计入")
         sinks.append(sink)
 
-    histories = histories or {}
-    requested = set(accounts) | set(histories)
-    for key, spec in catalog.detection_only().items():
+    # An account can have a usable history even before a local reader is installed.
+    probes = catalog.detection_only()
+    for key, spec in probes.items():
         if only and key not in only:
             continue
         present = _present(home, spec["commands"], spec["markers"])
@@ -64,11 +69,16 @@ def collect(
             if present:
                 sink.found()
                 sink.probe_only = True
-                if key not in requested:
-                    sink.note("仅发现程序或目录，暂无计量适配器。")
             sinks.append(sink)
+    included = []
     for sink in sinks:
         if sink.id in requested:
-            supplement(sink, catalog, now, histories.get(sink.id))
+            supplement(sink, providers, now, histories.get(sink.id), automatic=automatic)
+        if sink.id in probes and sink.account is None:
+            if sink.probe_only:
+                sink.note("仅发现程序或目录，暂无计量适配器。")
+            elif not only:
+                continue
+        included.append(sink)
     zone = str(tz) if tz else "系统当地时间 " + now.strftime("%z")
-    return summarize(sinks, year, now, zone)
+    return summarize(included, year, now, zone)

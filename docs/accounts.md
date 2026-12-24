@@ -2,9 +2,14 @@
 
 [English](accounts.en.md) · [项目首页](../README.md) · [统计口径](metrics.md)
 
-默认只读本机记录。在项目根目录运行以下任一命令，`--account` 仅查询指定助手的账号用量，本机扫描范围仍由 `--only` 控制。程序不会向服务商上传本机日志或报告。
+在项目根目录运行 `python3 -B -m token_rewind` 即可。程序先扫描本机，再用已有授权尝试查询账号。不会自动登录、变更权限或上传本机日志与报告。
+
+- 找到 `codex` 命令时尝试查询 Codex。检测到 Copilot 且找到 `gh` 时尝试查询 GitHub Copilot。Claude Code、OpenCode 和 Cursor 需要同时配置对应的密钥和本人 ID。
+- `--only` 同时限定本机扫描与自动补录范围。`--account` 会替换自动选择，只查询点名的账号。两者合用时，账号必须在 `--only` 范围内。
+- `--offline` 禁止查询账号，与 `--account` 互斥。`--home` 和 `--history` 默认不查询账号，仍可搭配显式 `--account`。列清单、查单价与重绘海报（`--list`、`--prices`、`--from-summary`）始终离线。
 
 ```sh
+python3 -B -m token_rewind --offline
 python3 -B -m token_rewind --account codex
 python3 -B -m token_rewind --account codex copilot
 python3 -B -m token_rewind --account claude_code opencode
@@ -52,4 +57,6 @@ date,tokens
 
 同一助手同一天已有本机计量时，即使只记录了部分用量，也保留本机值并跳过整天的补录。账号日数据还会按来源的日期口径排查重叠。UTC 日跳过当天及跨报告年度的日期。文件沿用原日期，无法重新划分时区。
 
-补录只提供每日 token，不能还原会话、小时分布、模型、缓存和逐次开销。合并报告默认写入 `wrapped/combined/`，可与 `wrapped/` 中的本机报告对照，查看补入量、重叠天数和失败原因。查询失败时保留本机结果。
+补录只提供每日 token，不能还原会话、小时分布、模型、缓存和逐次开销。普通年报（含自动补录）写入 `wrapped/`。显式传入 `--account` 或 `--history` 时写入 `wrapped/combined/`。`--out` 优先。
+
+在终端或 Markdown 明细中核对补入量、跳过的日期和失败原因。查询失败时保留可用结果。要对照本机数据，可另跑一次 `python3 -B -m token_rewind --offline --out wrapped/local`。

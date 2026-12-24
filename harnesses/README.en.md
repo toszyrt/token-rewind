@@ -2,7 +2,7 @@
 
 [简体中文](README.md)
 
-`--only` and offline `--history` imports accept all 24 assistant IDs. Run `--list` for the full list. Scans are local by default. Each assistant name below links to its package notes and each ID links to the reader.
+`--only` and offline `--history` imports accept all 24 assistant IDs. Run `--list` for the full list. By default, scans try to fill gaps from authorized accounts. Add `--offline` to skip account queries. Each assistant name below links to its package notes and each ID links to the reader.
 
 ## Local usage records
 
@@ -25,9 +25,9 @@ Cline and Roo Code share an [editor log parser](_shared/cline_logs.py). The [add
 
 [detection_only.json](detection_only.json) maps tool IDs to command names and local paths. The scanner checks whether a command exists without running it. Leftover settings can survive an uninstall. Detection alone tells us nothing about usage. An adapter with the same ID takes precedence over the detection record.
 
-## Optional account imports
+## Account imports
 
-`--account` can fill missing dates for [Codex](codex/account.py), [GitHub Copilot](copilot/account.py), [Claude Code](claude_code/account.py), [OpenCode](opencode/account.py) and [Cursor team members](cursor/README.en.md). Local scans only detect Cursor installations. Check [permissions, date limits and double-counting risks](../docs/accounts.en.md) first.
+Automatic imports support [Codex](codex/account.py), [GitHub Copilot](copilot/account.py), [Claude Code](claude_code/account.py), [OpenCode](opencode/account.py) and [Cursor team members](cursor/README.en.md). Use `--account` to query only the named accounts. Local scans only detect Cursor installations. Check [permissions, date limits and double-counting risks](../docs/accounts.en.md) first.
 
 ## Add a harness
 

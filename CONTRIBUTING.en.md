@@ -68,8 +68,9 @@ Keep synthetic tests in `test_adapter.py`. The shared [Recorder](tests/helpers.p
 
 ## Add account support to a harness
 
-Keep `adapter.py` offline. The optional `harnesses/<id>/account.py` loads only when the user selects that assistant via `--account`. See [OpenCode](harnesses/opencode/account.py) and the [merge logic](token_rewind/accounts.py).
+Keep `adapter.py` offline. Put account support in an optional `harnesses/<id>/account.py`. See [OpenCode](harnesses/opencode/account.py) and the [merge logic](token_rewind/accounts.py).
 
+- To support automatic queries, implement `auto_available(*, detected: bool) -> bool`. The `detected` flag indicates a local installation or profile. Use only local checks when importing the module and running this hook. Without the hook, queries require an explicit `--account` selection.
 - Implement `fetch(year, now, tz) -> dict[str, int]` returning personal daily totals as `YYYY-MM-DD` keys with nonnegative integer counts. Declare `DAY_BASIS` as `local` for the report time zone, `utc` for UTC or `service` for provider dates. Let the core deduplicate days. Never synthesize session events.
 - Use existing authorization for read-only queries scoped to one user and assistant. Set timeouts. Never sign in automatically, change permissions, upload local records or expose credentials. Raise `AccountError` with `auth`, `unsupported`, `invalid` or `unavailable`.
 - Mock requests in `test_account.py` and cover identity filters, date boundaries and bad responses. Document official sources, permissions and limits in the [account guide](docs/accounts.en.md).

@@ -10,6 +10,7 @@ https://docs.github.com/en/billing/reference/billing-reports
 
 import json
 import re
+import shutil
 import subprocess
 from calendar import monthrange
 from datetime import date, datetime, timedelta, timezone, tzinfo
@@ -19,6 +20,10 @@ from token_rewind.accounts import AccountError
 
 DAY_BASIS = "utc"
 _FIRST = date(2026, 12, 1)  # Earlier reports can have credits but no token counts.
+
+
+def auto_available(*, detected: bool) -> bool:
+    return detected and shutil.which("gh") is not None
 
 
 def _get(endpoint: str) -> dict:
