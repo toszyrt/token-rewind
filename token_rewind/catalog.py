@@ -42,6 +42,14 @@ class Catalog:
     def discover(cls):
         return cls(_packages("harnesses", "adapter"), _packages("templates", "renderer"))
 
+    def source_ids(self) -> tuple[str, ...]:
+        return tuple(self.harnesses) + tuple(self.detection_only())
+
+    def accounts(self) -> dict[str, str]:
+        """An opt-in account may be available before a local reader exists."""
+        known = self.source_ids()
+        return {k: v for k, v in _packages("harnesses", "account").items() if k in known}
+
     def detection_only(self) -> dict:
         path = ROOT / "harnesses" / "detection_only.json"
         if not path.is_file() or path.is_symlink():

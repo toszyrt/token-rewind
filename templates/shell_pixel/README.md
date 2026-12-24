@@ -4,11 +4,15 @@
 
 `shell-pixel` 将年度汇总绘制成一张 1080 × 1920 的[夜景像素海报](previews/overview.png)。加 `--lang en` 可生成[英文版](previews/overview-en.png)。
 
-- **用量与活跃度**　累计 token、API 总开销估算、主会话数、子会话数、模型数、活跃天数和最长连续天数。
+- **用量与活跃度**　累计 token、API 估价、主会话数、子会话数、模型数、活跃天数和最长连续天数。
 - **助手与模型**　按主会话数展示常用助手的占比，按 token 用量排列模型。
-- **编程习惯**　单日用量峰值、估算的最晚收工时间、月度用量，以及时段和星期分布。
+- **编程习惯**　单日用量峰值、估算的最晚收工时间、全年热力图，以及时段和星期分布。
 
-有计量的月份不超过三个时逐月展示，否则只展示用量最高的月份。仅有活动记录时，海报突出显示会话数。指标定义见[统计口径](../../docs/metrics.md)。
+插画下方左侧展示[等级和称号](../../token_rewind/awards.py)，右侧展示 API 估价。称号反映使用习惯，Lv.1 至 Lv.10 按估价划分。无法估价时保留称号，省略等级。
+
+热力图固定呈现全年，金色标记峰值日。只有活动记录时展示会话数和活动日期。只有日汇总时展示来源占比、高峰日期、工作日与周末用量占比。详见[统计口径](../../docs/metrics.md)。
+
+更新模板后运行 `make previews` 重新生成中英文示例，再运行 `make test` 检查 README 图片与实际导出像素是否一致。
 
 ## 在本地预览
 
@@ -25,7 +29,7 @@ python3 -B -m unittest templates.shell_pixel.test_renderer
 |---|---|
 | 调整区块顺序 | [renderer.py](renderer.py) 的 `render` |
 | 修改指标、助手占比、模型排行、峰值和收工时间 | [overview.py](overview.py) |
-| 调整月度用量、时段和星期分布 | [rhythm.py](rhythm.py) |
+| 调整全年热力图、时段和星期分布 | [rhythm.py](rhythm.py) |
 | 配色、图标、标题栏和斜排仓库水印 | [style.py](style.py) |
 | 字形、数字、绘图和 PNG 编码 | [canvas.py](canvas.py) |
 | 赞助文案和二维码位置 | [sponsorship.py](sponsorship.py)，品牌和链接由[赞助商目录](../../sponsors/README.md)提供 |

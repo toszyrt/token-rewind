@@ -91,7 +91,7 @@ class ShellPixelTests(unittest.TestCase):
         self.assertEqual(main, self.poster(report))
         for key, value in (
             ("models", {"gpt-alternative": 1000}),
-            ("monthly_tokens", {"2024-02": 700, "2024-03": 300}),
+            ("daily_tokens", {"2024-02-27": 300, "2024-02-29": 700}),
             ("weekday_tokens", [300, 700, 0, 0, 0, 0, 0]),
             ("hourly_tokens", [1000] + [0] * 23),
         ):
@@ -102,7 +102,7 @@ class ShellPixelTests(unittest.TestCase):
         report = sample_report()
         updated = dict(
             report,
-            daily_tokens={"2024-02-29": 1000},
+            monthly_tokens={f"2024-{m:02}": m * 100 for m in range(1, 13)},
             active_dates=[],
             cached_read=400,
             cache_coverage=500,
@@ -163,13 +163,46 @@ class ShellPixelTests(unittest.TestCase):
         with language("en"), patch.object(renderer.Canvas, "text", record):
             self.poster(r)
         self.assertIn("$2.50", labels)
-        self.assertIn("90% priced", labels)
+        self.assertNotIn("90% priced", labels)
+        self.assertIn("Lv.2", labels)
         self.assertIn("github.com/toszyrt/token-rewind", labels)
         self.assertNotIn("Local logs", "".join(labels))
         self.assertNotIn("Feb 28 - Feb 29", "".join(labels))
         self.assertNotEqual(plain, self.poster(r))
         r["cost"] = dict(priced_tokens=1000, low={"USD": "984887.51"}, high={"USD": "1748498.00"})
         self.poster(r)
+
+    def test_independent_level_and_price_tiles(self):
+        from unittest.mock import Mock
+
+        from token_rewind.awards import award
+
+        from .overview import highlights
+
+        report = sample_report()
+        report["cost"] = dict(priced_tokens=550, low={"CNY": "100000"}, high={"CNY": "100000"})
+        labels = {}
+        canvas = Mock()
+        canvas.text_width = renderer.Canvas.text_width
+        highlights(canvas, report, award(report))
+        for call in canvas.text.call_args_list:
+            x, y, label, size = call.args[:4]
+            labels[label] = (x, y, size)
+        self.assertIn("Lv.10", labels)
+        self.assertIn("¥100,000.00", labels)
+        self.assertLess(labels["Lv.10"][0], 540)
+        x, y, size = labels["¥100,000.00"]
+        self.assertGreater(x, 540)
+        self.assertLess(abs(y - labels["Lv.10"][1]), 10)
+        self.assertGreaterEqual(size, 5)
+        self.assertNotIn("覆盖", "".join(labels))
+        self.assertNotIn("%", "".join(labels))
+        canvas.reset_mock()
+        del report["cost"]
+        highlights(canvas, report, award(report))
+        words = [call.args[2] for call in canvas.text.call_args_list]
+        self.assertIn("暂无估价", words)
+        self.assertNotIn("Lv.", "".join(words))
 
     def test_activity_only(self):
         report = sample_report()

@@ -2,9 +2,9 @@
 
 [简体中文](README.md)
 
-Use the ID in the second column with `--only`. Each assistant name links to its package notes, including the source locations, deduplication rules and known limitations. Each ID links to the reader.
+`--only` and offline `--history` imports accept all 24 assistant IDs. Run `--list` for the full list. Scans are local by default. Each assistant name below links to its package notes and each ID links to the reader.
 
-## Assistants with usage records
+## Local usage records
 
 | Assistant | ID and implementation | Typical location | Synthetic data |
 |---|---|---|---|
@@ -21,13 +21,17 @@ Use the ID in the second column with `--only`. Each assistant name links to its 
 
 Cline and Roo Code share an [editor log parser](_shared/cline_logs.py). The [additional Codex tests](codex/test_usage.py) cover compressed logs, archived copies and counter resets across year boundaries.
 
-## Installation detection
+## Local installation detection only
 
 [detection_only.json](detection_only.json) maps tool IDs to command names and local paths. The scanner checks whether a command exists without running it. Leftover settings can survive an uninstall. Detection alone tells us nothing about usage. An adapter with the same ID takes precedence over the detection record.
 
+## Optional account imports
+
+`--account` can fill missing dates for [Codex](codex/account.py), [GitHub Copilot](copilot/account.py), [Claude Code](claude_code/account.py), [OpenCode](opencode/account.py) and [Cursor team members](cursor/README.en.md). Local scans only detect Cursor installations. Check [permissions, date limits and double-counting risks](../docs/accounts.en.md) first.
+
 ## Add a harness
 
-Start with the [working example](../examples/example_agent/README.en.md). Each package contains `__init__.py`, `adapter.py`, `test_adapter.py` and `README.md`. Check usage increments locally, then follow the [contribution guide](../CONTRIBUTING.en.md). All readers share the same [counting rules](../docs/metrics.en.md).
+Start with the [working example](../examples/example_agent/README.en.md). Local readers use `__init__.py`, `adapter.py`, `test_adapter.py` and `README.md`. Account imports use `account.py` and `test_account.py`. Follow the [contribution guide](../CONTRIBUTING.en.md) and shared [counting rules](../docs/metrics.en.md).
 
 The CLI defaults to Chinese (`--lang zh`). Use `--lang en` for English output. The language leaves harness IDs and counting rules unchanged. Choose fixed diagnostics with [text(zh, en)](../token_rewind/i18n.py) before sending them to the event sink.
 

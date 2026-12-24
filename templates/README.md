@@ -8,7 +8,7 @@
 
 | 命令行 ID | 目录与教程 | 输出 |
 |---|---|---|
-| `shell-pixel` | [shell_pixel/](shell_pixel/README.md) | 夜景像素风，含用量排行、月度用量和时段分布，支持赞助页脚 |
+| `shell-pixel` | [shell_pixel/](shell_pixel/README.md) | 夜景像素风，含年度称号、用量排行、全年热力图和时段分布，支持赞助页脚 |
 
 <p>
   <img src="shell_pixel/previews/overview.png" width="320" alt="Shell Pixel 年度海报预览">

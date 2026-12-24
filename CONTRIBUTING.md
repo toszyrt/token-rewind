@@ -29,7 +29,7 @@ token-rewind/
 ├── token_rewind/               命令行、扩展发现、汇总和字段定义
 ├── examples/                   合成报告、最小适配器和收据模板
 ├── tests/                      跨组件测试和公共测试工具
-├── docs/                       跨来源的统计口径
+├── docs/                       跨来源的统计口径与补录指南
 ├── scripts/                    兼容入口和二维码开发工具
 ├── agents/                     技能展示信息
 └── SKILL.md                    技能调用说明
@@ -65,6 +65,14 @@ python3 -B -m unittest harnesses.example_agent.test_adapter
 - 适配器和模板是可执行的 Python 源码，只安装审核过的贡献。日志内容始终视作数据，不用它拼接命令、路径或模块名。
 
 将测试放在新助手自己的 `test_adapter.py` 中。共享测试工具 [Recorder](tests/helpers.py) 可直接检查事件。为去重、损坏记录、时间边界、缺失用量写断言。用 README 解释路径、版本、用量字段、去重依据、已知局限和上游资料，补上[索引](harnesses/README.md)。
+
+## 为助手添加账号补录
+
+本机 `adapter.py` 始终离线。可选的 `harnesses/<id>/account.py` 仅在用户通过 `--account` 指定该助手时加载。参照 [OpenCode](harnesses/opencode/account.py) 和[合并逻辑](token_rewind/accounts.py)。
+
+- 实现 `fetch(year, now, tz) -> dict[str, int]`，返回个人每日用量，键为 `YYYY-MM-DD`，值为非负整数。用 `DAY_BASIS` 声明日期口径，`local` 为报告时区，`utc` 为 UTC，`service` 为服务原始日期。由核心去重，不伪造会话事件。
+- 仅用已有的只读访问权限，限定单个用户和助手，设置超时。禁止自动登录、变更权限、上传本机记录或输出凭据。失败用 `AccountError` 返回 `auth`、`unsupported`、`invalid` 或 `unavailable`。
+- 在 `test_account.py` 中模拟请求，覆盖身份过滤、日期边界和异常响应。在[补录指南](docs/accounts.md)中提供官方链接、所需权限和限制。
 
 ## 添加海报或赞助商
 

@@ -57,6 +57,8 @@ class Sink:
         self.sessions, self.children, self.measured = set(), set(), set()
         self.models, self.days, self.hours = Counter(), Counter(), Counter()
         self.activity = set()
+        self.utc_days = set()
+        self.account = None
         self.child_tokens = self.cache = self.cache_base = 0
         self.foreground = set()
         self.ledger = CostLedger()
@@ -94,6 +96,8 @@ class Sink:
             return
         if self.until is not None and dt > self.until:
             return
+        if type(tokens) is int and tokens >= 0:
+            self.utc_days.add(dt.astimezone(timezone.utc).date().isoformat())
         # Keep the first hour of Jan 1 as evidence of carryover, never as annual usage.
         if dt.year != self.year:
             if (
@@ -135,7 +139,10 @@ class Sink:
 
     def summary(self) -> Source:
         unknown = len(self.sessions) + len(self.children) - len(self.measured)
-        if self.probe_only:
+        added = self.account and self.account["added"]
+        if added:
+            status = "partial"
+        elif self.probe_only:
             status = "probe"
         elif self.failed:
             status = "error"
@@ -145,14 +152,14 @@ class Sink:
             status = "activity"
         else:
             status = "empty" if self.detected else "absent"
-        return dict(
+        result = dict(
             id=self.id,
             name=self.name,
             status=status,
             sessions=len(self.sessions),
             subagents=len(self.children),
             unmetered_sessions=unknown,
-            tokens=sum(self.days.values()) if self.measured else None,
+            tokens=sum(self.days.values()) if self.days else None,
             child_tokens=self.child_tokens if self.measured else None,
             cached_read=self.cache if self.cache_base else None,
             cache_coverage=self.cache_base,
@@ -160,10 +167,14 @@ class Sink:
             active_days=len(self.activity),
             notes=self.notes,
             skipped=dict(self.skips),
+            daily_tokens=dict(sorted(self.days.items())),
         )
+        if self.account is not None:
+            result["account"] = self.account
+        return result
 
 
-def _longest(days):
+def longest_run(days):
     length = best = 0
     prev = end = None
     for d in sorted(map(date.fromisoformat, days)):
@@ -196,13 +207,19 @@ def summarize(sinks: list[Sink], year: int, now: datetime, zone: str) -> Report:
         hours.update(sink.hours)
         models.update(sink.models)
         activity.update(sink.activity)
-    sources.sort(key=lambda s: (-s["sessions"], -(s["tokens"] or 0), s["name"]))
+
+    # Account-only days have no session metadata, so they cannot break a local ranking tie.
+    def by_sessions(source):
+        local = (source["tokens"] or 0) - sum(source.get("account", {}).get("added", {}).values())
+        return -source["sessions"], -local, source["name"]
+
+    sources.sort(key=by_sessions)
     total = sum(days.values()) if days else None
     peak = min(days, key=lambda d: (-days[d], d)) if days else None
     all_dates = set(days) | activity
     model_ranking = ranked(models)
     coverage = sum(s["cache_coverage"] for s in sources)
-    longest, interval = _longest(activity)
+    longest, interval = longest_run(activity)
     monthly = Counter()
     weekdays = [0] * 7
     for d, n in days.items():
@@ -223,11 +240,12 @@ def summarize(sinks: list[Sink], year: int, now: datetime, zone: str) -> Report:
         subagents=sum(s["subagents"] for s in sources),
         active_days=len(activity),
         longest_streak=longest,
+        usage_streak=longest_run({d for d, n in days.items() if n})[0],
         streak_dates=interval,
         monthly_tokens=dict(sorted(monthly.items())),
         weekday_tokens=weekdays if days else None,
         daily_average=round(total / len(days)) if days else None,
-        child_tokens=sum(s["child_tokens"] or 0 for s in sources) if days else None,
+        child_tokens=sum(s["child_tokens"] or 0 for s in sources) if hours else None,
         active_agents=sum(s["sessions"] > 0 for s in sources),
         favorite_agent=sources[0]["name"] if sources and sources[0]["sessions"] else None,
         models=model_ranking,
@@ -237,7 +255,7 @@ def summarize(sinks: list[Sink], year: int, now: datetime, zone: str) -> Report:
         cutoff_hour=CUTOFF,
         quiet_minutes=60,
         latest=_signoff(sinks, year, now),
-        hourly_tokens=[hours[h] for h in range(24)] if days else None,
+        hourly_tokens=[hours[h] for h in range(24)] if hours else None,
         daily_tokens=dict(sorted(days.items())),
         active_dates=sorted(activity),
         sources=sources,

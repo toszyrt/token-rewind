@@ -2,14 +2,17 @@
 
 import re
 
+from token_rewind.accounts import has_history
 from token_rewind.cost import cost_label
 from token_rewind.i18n import english, text
 
 from .canvas import score
 from .style import (
+    BG,
     BOLT,
     CHIP,
     COLORS,
+    CUP,
     DIM,
     GOLD,
     HEART,
@@ -40,45 +43,88 @@ COIN = (
 )
 
 
-def _cost(canvas, report):
-    estimate = cost_label(report)
-    if not estimate:
-        canvas.text(540, 740, text("API 开销  暂无估算", "API cost unavailable"), 3, DIM, "center")
+def _tile(canvas, x, width, edge, fill):
+    # Independent stepped tiles leave a dark gutter below the illustration.
+    for inset, color in ((0, edge), (4, fill)):
+        left = x + inset
+        top = 536 + inset
+        w = width - inset * 2
+        h = 130 - inset * 2
+        canvas.rect(left + 8, top, w - 16, h, color)
+        canvas.rect(left, top + 8, w, h - 16, color)
+
+
+def _caption(canvas, center, label, icon):
+    half = (canvas.text_width(label, 3) + 48) // 2
+    canvas.sprite(center - half + 16, 564, icon, 3, dict(COLORS, o="BB693A"))
+    canvas.text(center - half + 46, 564, label, 3, DIM, weight=1)
+
+
+def _amount(canvas, value):
+    if value is None:
+        canvas.text(785, 618, text("暂无估价", "Unavailable"), 4, DIM, "center", weight=1)
         return
-    value, coverage = estimate
-    title = text("API 总开销估算", "Est. API cost")
-    detail = "" if coverage == "100%" else text(f"覆盖 {coverage}", f"{coverage} priced")
-    label_width = canvas.text_width(title, 3)
-    detail_width = canvas.text_width(detail, 3) + 24 if detail else 0
-    space = 940 - 86 - label_width - detail_width
-    units = canvas.text_width(value)
-    size = min(5, max(1, space // units))
-    amount_width = min(space, units * size)
-    x = (1080 - (86 + label_width + amount_width + detail_width)) // 2
-    y = 742
-    canvas.sprite(x + 22, y, COIN, 4, {"y": GOLD, "o": "A65D26", "w": INK})
-    canvas.text(x + 60, y, title, 3, INK, weight=1)
-    x += label_width + 86
-    canvas.text(x, y, value, size, GOLD, weight=min(2, size // 2), limit=space)
-    if detail:
-        canvas.text(x + amount_width + 24, y, detail, 3, DIM)
+    width = 452
+    scale = min(6, width // canvas.text_width(value))
+    if scale < 4 and "–" in value:
+        # Long ranges keep both bounds rather than squeezing the full range into tiny text.
+        low, high = value.split("–", 1)
+        for y, label in ((606, low + "–"), (638, high)):
+            canvas.text(785, y, label, 3, GOLD, "center", weight=1, limit=width)
+    else:
+        gap = 2 if canvas.text_width(value, scale, 2) <= width else 0
+        canvas.text(
+            785,
+            616,
+            value,
+            max(1, scale),
+            GOLD,
+            "center",
+            weight=min(3, scale // 2),
+            gap=gap,
+            limit=width,
+        )
+
+
+def highlights(canvas, report, badge):
+    """Pair the title and level with a separate tile for the API estimate."""
+    _tile(canvas, 52, 468, "514580", "1C1B40")
+    _tile(canvas, 542, 486, "685034", "241E30")
+    _caption(canvas, 286, text("年度称号", "Yearly title"), CUP)
+    _caption(
+        canvas,
+        785,
+        text("本机 API 估价", "Local API est.")
+        if has_history(report)
+        else text("API 估价", "Est. API cost"),
+        COIN,
+    )
+    mark = f"Lv.{badge.level}" if badge.level else ""
+    gap = 18 if mark else 0
+    tag_width = canvas.text_width(mark, 4) + 28 if mark else 0
+    title_scale = max(1, min(5, (428 - tag_width - gap) // canvas.text_width(badge.title)))
+    title_width = canvas.text_width(badge.title, title_scale)
+    x = 286 - (tag_width + gap + title_width) // 2
+    if mark:
+        canvas.rect(x, 598, tag_width, 42, LILAC)
+        canvas.rect(x + 5, 593, tag_width - 10, 52, LILAC)
+        canvas.text(x + tag_width // 2, 619, mark, 4, BG, "center", weight=1)
+    canvas.text(x + tag_width + gap, 619, badge.title, title_scale, INK, weight=2)
+    estimate = cost_label(report)
+    _amount(canvas, estimate[0] if estimate else None)
 
 
 def totals(canvas, report):
     measured = report["tokens"] is not None
     title = text("累计 TOKENS", "TOTAL TOKENS") if measured else text("主会话总数", "SESSIONS")
-    canvas.text(540, 556, title, 4, DIM, "center", 1, 2 if english() else 3)
-    for x in (234, 720):
-        canvas.rect(x, 554, 126, 4, LINE)
-    for x in (364, 716):
-        canvas.sprite(x, 556, STAR, 4, COLORS)
+    canvas.text(540, 695, title, 3, DIM, "center", 1, 2 if english() else 3)
+    for x in (260, 695):
+        canvas.rect(x, 693, 126, 4, LINE)
+    for x in (390, 690):
+        canvas.sprite(x, 695, STAR, 4, COLORS)
     total = report["tokens"] if measured else report["sessions"]
     number = f"{total:,}" if total < 10**14 else compact(total)
-    score(canvas, 540, 637, number, 17, MINT, limit=966, shadow="167C75", height=13)
-    if measured:
-        _cost(canvas, report)
-    else:
-        canvas.text(540, 742, text("按本机活动统计", "Based on activity records"), 3, DIM, "center")
+    score(canvas, 540, 755, number, 17, MINT, limit=966, shadow="167C75", height=10)
     values = [
         (report["sessions"], text("主会话", "Sessions"))
         if measured
@@ -88,12 +134,30 @@ def totals(canvas, report):
         (report["active_days"], text("活跃天数", "Days used")),
         (report["longest_streak"], text("连续天数", "Streak")),
     ]
+    if has_history(report):
+        local = report["sessions"] or report["subagents"]
+        values = [
+            (report["sessions"] if local else "--", text("本机会话", "Sessions")),
+            (report["subagents"] if local else "--", text("子会话", "Subagents")),
+            (report["model_count"] or "--", text("本机模型", "Models")),
+            (sum(n > 0 for n in report["daily_tokens"].values()), text("用量天数", "Days used")),
+            (report["usage_streak"], text("连续天数", "Streak")),
+        ]
+        if not local:
+            values[:3] = [
+                (sum(bool(s["tokens"]) for s in report["sources"]), text("用量来源", "Sources")),
+                (
+                    short_date(min(d for d, n in report["daily_tokens"].items() if n)),
+                    text("首次用量", "First use"),
+                ),
+                (compact(report["daily_average"]), text("日均用量", "Daily avg")),
+            ]
     for i, (value, label) in enumerate(values):
         x = 150 + 195 * i
         if i:
-            canvas.rect(x - 99, 794, 4, 102, LINE)
-        score(canvas, x, 821, value, 8, INK, 166, shadow="564F69")
-        canvas.text(x, 884, label, 3, DIM, "center", gap=1)
+            canvas.rect(x - 99, 817, 4, 94, LINE)
+        score(canvas, x, 845, value, 8, INK, 166, shadow="564F69")
+        canvas.text(x, 900, label, 3, DIM, "center", gap=1)
 
 
 def _model_label(name, rank):
@@ -111,55 +175,87 @@ def _model_label(name, rank):
 
 def _session_shares(canvas, report):
     sources = [source for source in report["sources"] if source["sessions"]]
-    canvas.sprite(103, 976, HEART, 5, COLORS)
-    canvas.text(144, 976, text("常用助手", "Agents"), 3, INK, weight=1, gap=2)
-    if not sources:
-        canvas.text(990, 976, text("没有主会话记录", "No sessions logged"), 3, DIM, "right")
-        return
-    first, others = sources[0], sources[1:]
-    fraction = first["sessions"] / report["sessions"]
-    primary = f"{first['name']} {first['sessions']} ({fraction:.0%})"
-    if others:
-        other = others[0]["name"] if len(others) == 1 else text("其他", "Others")
-        secondary = f"{other} {report['sessions'] - first['sessions']} ({1 - fraction:.0%})"
-        # Allocate more of the line to whichever label is longer.
-        left = max(238, min(396, round(630 * len(primary) / (len(primary) + len(secondary)))))
-        canvas.text(325, 976, primary, 3, MINT, weight=1, limit=left)
-        canvas.text(994, 976, secondary, 3, LILAC, "right", 1, limit=630 - left)
-    else:
-        canvas.text(994, 976, primary, 3, MINT, "right", 1, limit=660)
-    for i in range(48):
-        color = MINT if i < round(48 * fraction) else LILAC
-        canvas.rect(86 + 19 * i, 1010, 16, 16, color)
-
-
-def _model_ranking(canvas, report):
-    canvas.sprite(103, 1071, CHIP, 5, COLORS)
-    models = [(name, n) for name, n in report["models"].items() if n > 0][:3]
-    title = (
-        text(f"模型用量 TOP {len(models)}", "Top models")
-        if models
-        else text("模型用量", "Model usage")
+    usage = not sources and has_history(report)
+    if usage:
+        sources = sorted([s for s in report["sources"] if s["tokens"]], key=lambda s: -s["tokens"])
+    canvas.sprite(103, 972, HEART, 5, COLORS)
+    canvas.text(
+        144,
+        972,
+        text("用量来源", "Sources") if usage else text("常用助手", "Agents"),
+        3,
+        INK,
+        weight=1,
+        gap=2,
     )
-    canvas.text(144, 1071, title, 3, INK, weight=1, gap=1)
-    canvas.text(993, 1071, "TOKENS", 3, DIM, "right", gap=1)
-    if not models:
+    if not sources:
+        canvas.text(990, 972, text("没有主会话记录", "No sessions logged"), 3, DIM, "right")
+        return
+    field = "tokens" if usage else "sessions"
+    total = report[field]
+    groups = [(s["name"], s[field]) for s in sources[:3]]
+    if len(sources) > 3:
+        groups[-1] = (text("其他", "Others"), sum(s[field] for s in sources[2:]))
+    colors = (MINT, LILAC, GOLD)
+    if len(groups) <= 2 and not usage:
+        labels = [f"{name} {n} ({n / total:.0%})" for name, n in groups]
+    else:
+        labels = [f"{name} {n / total:.0%}" for name, n in groups]
+    widths = [canvas.text_width(label, 3) for label in labels]
+    available = 665 - (len(groups) - 1) * 16
+    x = 994
+    for i in reversed(range(len(groups))):
+        limit = max(1, round(available * widths[i] / sum(widths)))
+        canvas.text(x, 972, labels[i], 3, colors[i], "right", 1, limit=limit)
+        x -= limit + 16
+    start = count = 0
+    for i, (_, n) in enumerate(groups):
+        count += n
+        end = round(48 * count / total)
+        for j in range(start, end):
+            canvas.rect(86 + 19 * j, 998, 16, 12, colors[i])
+        start = end
+
+
+def _ranking(canvas, report):
+    canvas.sprite(103, 1040, CHIP, 5, COLORS)
+    models = [(name, n) for name, n in report["models"].items() if n > 0][:3]
+    if not models and has_history(report):
+        # Daily exports cannot support a model ranking. Show the busiest dates.
+        items = [
+            (date_label(d), n)
+            for d, n in sorted(report["daily_tokens"].items(), key=lambda pair: (-pair[1], pair[0]))
+            if n
+        ][:3]
+        title = text("高峰日期", "Top days")
+    else:
+        items = [(_model_label(name, rank), n) for rank, (name, n) in enumerate(models, 1)]
+        title = (
+            text(f"模型用量 TOP {len(models)}", "Top models")
+            if models
+            else text("模型用量", "Model usage")
+        )
+        if has_history(report) and models:
+            title = text(f"本机模型 TOP {len(models)}", "Local models")
+    canvas.text(144, 1040, title, 3, INK, weight=1, gap=1)
+    canvas.text(993, 1040, "TOKENS", 3, DIM, "right", gap=1)
+    if not items:
         message = text("未记录可归属模型的用量", "No usage linked to a model")
-        canvas.text(540, 1179, message, 3, DIM, "center")
-    for i, (name, count) in enumerate(models):
-        y = 1125 + i * 52 + (3 - len(models)) * 26
+        canvas.text(540, 1128, message, 3, DIM, "center")
+    for i, (name, count) in enumerate(items):
+        y = 1084 + i * 44 + (3 - len(items)) * 22
         color = (GOLD, MINT, LILAC)[i]
-        canvas.text(86, y, _model_label(name, i + 1), 4, INK, limit=414)
-        filled = max(1, round(16 * count / models[0][1]))
+        canvas.text(86, y, name, 3, INK, limit=416)
+        filled = max(1, round(16 * count / items[0][1]))
         for j in range(16):
             canvas.rect(528 + 18 * j, y - 8, 15, 16, color if j < filled else LINE)
-        canvas.text(994, y, compact(count), 4, color, "right", 1, 1, limit=160)
+        canvas.text(994, y, compact(count), 3, color, "right", 1, 1, limit=160)
 
 
 def favorites(canvas, report):
-    panel(canvas, 928, 350)
+    panel(canvas, 934, 270)
     _session_shares(canvas, report)
-    _model_ranking(canvas, report)
+    _ranking(canvas, report)
 
 
 def records(canvas, report):
@@ -174,6 +270,8 @@ def records(canvas, report):
         if last
         else (text("最近活跃", "Last active"), short_date(report["last_date"]), "")
     )
+    if has_history(report) and not last:
+        right = (text("最近用量", "Last usage"), short_date(max(report["daily_tokens"])), "")
     for x, (label, value, foot), icon, color, shade in (
         (296, left, BOLT, GOLD, "4C3552"),
         (785, right, MOON, LILAC, "493977"),
@@ -182,8 +280,8 @@ def records(canvas, report):
         # A longer English label needs more room between the icon and the date.
         icon_offset = len(label) * 9 + 31 if english() else 116
         date_offset = 170 if english() else 118
-        canvas.sprite(x + offset - icon_offset, 1330, icon, 5, COLORS)
-        canvas.text(x + offset, 1330, label, 3, INK, "center", weight=1, gap=0 if english() else 2)
-        canvas.text(x + date_offset, 1330, foot, 3, DIM, "center", gap=1)
-        score(canvas, x, 1404, value, 10, color, 434, shadow=shade, height=10)
-    canvas.rect(538, 1310, 4, 135, LINE)
+        canvas.sprite(x + offset - icon_offset, 1252, icon, 5, COLORS)
+        canvas.text(x + offset, 1252, label, 3, INK, "center", weight=1, gap=0 if english() else 2)
+        canvas.text(x + date_offset, 1252, foot, 3, DIM, "center", gap=1)
+        score(canvas, x, 1319, value, 10, color, 434, shadow=shade, height=9)
+    canvas.rect(538, 1230, 4, 125, LINE)

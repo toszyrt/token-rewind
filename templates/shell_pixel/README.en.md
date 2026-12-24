@@ -6,9 +6,13 @@ The `shell-pixel` template renders one 1080 × 1920 pixel-art poster from a year
 
 - **Usage and activity.** Total tokens, estimated API cost, main and child sessions, model count, active days and longest streak.
 - **Assistants and models.** Each assistant's share of main sessions and a model ranking by token usage.
-- **Coding habits.** Peak day, estimated latest sign-off, monthly usage, time of day and day of the week.
+- **Coding habits.** Peak day, estimated latest sign-off, annual heatmap, time of day and day of the week.
 
-When three or fewer months have measured usage, the poster shows each month. Otherwise it highlights only the busiest month. For activity-only reports, the poster emphasizes session count. See [how metrics work](../../docs/metrics.en.md) for definitions.
+Below the illustration, the [level and title](../../token_rewind/awards.py) appear on the left and the API cost estimate on the right. Habits determine the title. The estimate determines the level, from Lv.1 to Lv.10. Without an estimate, the title appears alone.
+
+The heatmap always spans the year. Gold marks the peak. Activity-only reports show session counts and active dates. Daily-only reports show source shares, top dates and weekday versus weekend usage. See [how metrics work](../../docs/metrics.en.md) for definitions.
+
+Regenerate both README examples with `make previews`. Then use `make test` to compare the published pixels with a fresh export.
 
 ## Preview locally
 
@@ -27,7 +31,7 @@ The English filename is `wrapped-YYYY-shell-pixel-en.png`. Omit `--lang en` to r
 |---|---|
 | Section order | `render` in [renderer.py](renderer.py) |
 | Totals, assistant shares, model rankings, peak usage and sign-off | [overview.py](overview.py) |
-| Monthly usage, time of day and weekday patterns | [rhythm.py](rhythm.py) |
+| Annual heatmap, time of day and weekday patterns | [rhythm.py](rhythm.py) |
 | Palette, icons, title bar and angled repository watermark | [style.py](style.py) |
 | Glyphs, numbers, drawing and PNG encoding | [canvas.py](canvas.py) |
 | Sponsor copy and QR placement | [sponsorship.py](sponsorship.py) reads brand data supplied from the [sponsor directory](../../sponsors/README.en.md) |

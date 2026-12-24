@@ -9,13 +9,15 @@ from typing import cast
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import sponsors
+from .accounts import coverage_line, has_history
+from .awards import award
 from .catalog import Catalog
 from .collect import collect
 from .contracts import Report, SponsoredTemplate
 from .cost import cost_label
 from .diagnostics import localize_report
 from .i18n import LANGUAGES, language, text
-from .markdown import amount, markdown, status_label
+from .markdown import amount, markdown, source_label
 from .pricing import price_table
 
 
@@ -54,7 +56,6 @@ def _parser(catalog: Catalog) -> argparse.ArgumentParser:
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path.cwd() / "wrapped",
         help=text("输出目录", "output directory"),
     )
     scan = parser.add_argument_group(text("本机统计", "local records"))
@@ -78,13 +79,35 @@ def _parser(catalog: Catalog) -> argparse.ArgumentParser:
     scan.add_argument(
         "--only",
         nargs="+",
-        choices=tuple(catalog.harnesses),
+        choices=catalog.source_ids(),
         help=text("仅统计指定助手", "limit sources"),
     )
     scan.add_argument(
         "--summary-only",
         action="store_true",
         help=text("只导出 JSON 和 Markdown", "write JSON and Markdown only"),
+    )
+    scan.add_argument(
+        "--account",
+        action="extend",
+        nargs="+",
+        default=[],
+        choices=tuple(catalog.accounts()),
+        help=text(
+            "只从指定账号补录缺少的用量日，默认离线",
+            "opt in to missing-day backfill from selected accounts (default: offline)",
+        ),
+    )
+    scan.add_argument(
+        "--history",
+        action="append",
+        nargs=2,
+        default=[],
+        metavar=("HARNESS", "FILE"),
+        help=text(
+            "离线补录指定助手的旧年报 JSON 或 date,tokens CSV",
+            "fill missing days offline from an earlier report or date,tokens CSV",
+        ),
     )
     draw = parser.add_argument_group(text("海报", "poster"))
     draw.add_argument(
@@ -159,7 +182,16 @@ def _report(args: argparse.Namespace, catalog: Catalog) -> Report:
         raise ValueError(text("找不到用户目录", "Profile directory not found"))
     if args.year is not None and not 1000 <= args.year <= 9999:
         raise ValueError(text("请使用四位数年份", "Expected a four-digit year"))
-    return collect(home, args.year or now.year, tz, now, args.only, catalog=catalog)
+    return collect(
+        home,
+        args.year or now.year,
+        tz,
+        now,
+        args.only,
+        catalog=catalog,
+        accounts=tuple(dict.fromkeys(args.account)),
+        histories=dict(args.history),
+    )
 
 
 def _summary(report: Report, out: Path) -> None:
@@ -178,13 +210,17 @@ def _status(report: Report) -> None:
             f"Main sessions {report['sessions']} · Models {report['model_count']}",
         )
     )
+    badge = award(report)
+    if report["first_date"]:
+        print(badge.label)
     if cost := cost_label(report):
-        value, pct = cost
-        print(
-            text(
-                f"API 总开销估算 {value} · 覆盖 {pct}", f"Estimated API cost {value} · {pct} priced"
-            )
+        value, _ = cost
+        label = (
+            text("本机 API 开销估算", "Estimated local API cost")
+            if has_history(report)
+            else text("API 总开销估算", "Estimated API cost")
         )
+        print(f"{label} {value}")
     elif report["tokens"]:
         print(
             text(
@@ -193,10 +229,10 @@ def _status(report: Report) -> None:
             )
         )
     for source in report["sources"]:
+        if "account" in source:
+            print(f"{source['name']}  {coverage_line(source)}")
         if source["status"] != "absent":
-            print(
-                f"{source['name']}  {status_label(source['status'])}  {amount(source['tokens'])} tokens"
-            )
+            print(f"{source['name']}  {source_label(source)}  {amount(source['tokens'])} tokens")
         for reason, n in source["skipped"].items():
             print(f"  {reason} (×{n})", file=sys.stderr)
 
@@ -247,6 +283,20 @@ def _run(argv):
     catalog = Catalog.discover()
     parser = _parser(catalog)
     args = parser.parse_args(argv)
+    if args.account or args.history:
+        names = [key for key, _ in args.history]
+        if args.list or args.from_summary or args.prices is not None:
+            parser.error(text("补录仅可用于扫描。", "History options require a scan."))
+        if len(names) != len(set(names)) or set(names) & set(args.account):
+            parser.error(
+                text("每个助手只选一个补录来源。", "Choose one history source per harness.")
+            )
+        if not set(names + args.account).issubset(args.only or catalog.source_ids()):
+            parser.error(
+                text("请检查助手 ID 与 --only 范围。", "Check the harness ID and --only selection.")
+            )
+        if any(not Path(path).expanduser().is_file() for _, path in args.history):
+            parser.error(text("找不到补录文件。", "Missing history file."))
     if args.prices is not None:
         if (
             args.list
@@ -281,13 +331,16 @@ def _run(argv):
         return
     if args.list:
         print(text("计量适配器  ", "Adapters  ") + "  ".join(catalog.harnesses))
-        print(text("仅检测  ", "Detection only  ") + "  ".join(catalog.detection_only()))
+        print(text("账号补录（可选）  ", "Optional accounts  ") + "  ".join(catalog.accounts()))
+        print(text("本机仅检测  ", "Local detection only  ") + "  ".join(catalog.detection_only()))
         print(text("模板  ", "Templates  ") + "  ".join(catalog.templates))
         print(text("赞助商  ", "Sponsors  ") + "  ".join(sponsors.discover()))
         return
     try:
         report = localize_report(_report(args, catalog))
-        out = args.out.expanduser().resolve()
+        out = (args.out or Path.cwd() / "wrapped").expanduser().resolve()
+        if (args.account or args.history) and args.out is None:
+            out /= "combined"
         out.mkdir(parents=True, exist_ok=True)
         if not args.from_summary:
             _summary(report, out)

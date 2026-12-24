@@ -61,8 +61,7 @@ def combine(ledgers: list[CostLedger]) -> CostEstimate:
     )
 
 
-def _local_amounts(cost: CostEstimate) -> tuple[Decimal, Decimal] | None:
-    target = text("CNY", "USD")
+def _local_amounts(cost: CostEstimate, target: str) -> tuple[Decimal, Decimal] | None:
     low, high = Decimal(0), Decimal(0)
     if not cost["low"] or cost["low"].keys() != cost["high"].keys():
         return None
@@ -83,8 +82,10 @@ def _local_amounts(cost: CostEstimate) -> tuple[Decimal, Decimal] | None:
     return low, high
 
 
-def cost_label(report: Report) -> tuple[str, str] | None:
-    """Return a localized amount or range and the share of measured tokens priced."""
+def cost_range(report: Report, currency: str) -> tuple[Decimal, Decimal] | None:
+    """Return a validated range without rounding or parsing localized price strings."""
+    if currency not in ("USD", "CNY"):
+        raise ValueError("Unsupported currency")
     total, cost = report["tokens"], report.get("cost")
     if not total or not cost:
         return None
@@ -92,11 +93,17 @@ def cost_label(report: Report) -> tuple[str, str] | None:
         counted = cost["priced_tokens"]
         if type(counted) is not int or not 0 < counted <= total:
             return None
-        pair = _local_amounts(cost)
-        if pair is None:
-            return None
+        return _local_amounts(cost, currency)
     except (KeyError, TypeError, ValueError, AttributeError, DecimalException):
         return None
+
+
+def cost_label(report: Report) -> tuple[str, str] | None:
+    """Return a localized amount and the share priced for programmatic checks."""
+    pair = cost_range(report, text("CNY", "USD"))
+    if pair is None:
+        return None
+    total, counted = report["tokens"], report["cost"]["priced_tokens"]
 
     def money(n):
         symbol = text("¥", "$")

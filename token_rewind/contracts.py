@@ -52,6 +52,14 @@ class Harness(Protocol):
     def scan(self, home: Path, sink: EventSink) -> None: ...
 
 
+class AccountCoverage(TypedDict):
+    basis: str
+    reported_tokens: int
+    reported_days: int
+    added: dict[str, int]
+    error: str | None
+
+
 class Source(TypedDict):
     id: str
     name: str
@@ -67,6 +75,8 @@ class Source(TypedDict):
     active_days: int
     notes: list[str]
     skipped: dict[str, int]
+    daily_tokens: NotRequired[dict[str, int]]
+    account: NotRequired[AccountCoverage]
 
 
 class Peak(TypedDict):
@@ -89,7 +99,7 @@ class CostEstimate(TypedDict):
 
 
 class Report(TypedDict):
-    """JSON written by the collector and accepted by all renderers. Dates are local ISO dates."""
+    """JSON written by the collector and accepted by all renderers. ISO dates retain the source calendar for daily-only history."""
 
     schema: Literal[1]
     year: int
@@ -124,6 +134,7 @@ class Report(TypedDict):
     active_dates: list[str]
     sources: list[Source]
     cost: NotRequired[CostEstimate]
+    usage_streak: NotRequired[int]
 
 
 class Template(Protocol):

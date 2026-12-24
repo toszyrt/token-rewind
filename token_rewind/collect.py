@@ -4,6 +4,7 @@ import shutil
 from datetime import datetime, tzinfo
 from pathlib import Path
 
+from .accounts import supplement
 from .catalog import Catalog
 from .contracts import Report
 from .metrics import Sink, summarize
@@ -28,6 +29,8 @@ def collect(
     only: list[str] | None = None,
     *,
     catalog: Catalog | None = None,
+    accounts: tuple[str, ...] = (),
+    histories: dict[str, Path] | None = None,
 ) -> Report:
     catalog = catalog or Catalog.discover()
     sinks = []
@@ -50,13 +53,22 @@ def collect(
             sink.skip(f"适配器失败（{type(exc).__name__}），该来源未计入")
         sinks.append(sink)
 
-    if not only:
-        for key, spec in catalog.detection_only().items():
-            if _present(home, spec["commands"], spec["markers"]):
-                sink = Sink(key, spec["name"], year, tz, now)
+    histories = histories or {}
+    requested = set(accounts) | set(histories)
+    for key, spec in catalog.detection_only().items():
+        if only and key not in only:
+            continue
+        present = _present(home, spec["commands"], spec["markers"])
+        if present or key in requested or only:
+            sink = Sink(key, spec["name"], year, tz, now)
+            if present:
                 sink.found()
                 sink.probe_only = True
-                sink.note("仅发现程序或目录，暂无计量适配器。")
-                sinks.append(sink)
+                if key not in requested:
+                    sink.note("仅发现程序或目录，暂无计量适配器。")
+            sinks.append(sink)
+    for sink in sinks:
+        if sink.id in requested:
+            supplement(sink, catalog, now, histories.get(sink.id))
     zone = str(tz) if tz else "系统当地时间 " + now.strftime("%z")
     return summarize(sinks, year, now, zone)

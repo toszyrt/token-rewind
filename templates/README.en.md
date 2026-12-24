@@ -6,7 +6,7 @@ Each template turns one [Report](../token_rewind/contracts.py) into a single 108
 
 | CLI ID | Package and guide | Design |
 |---|---|---|
-| `shell-pixel` | [shell_pixel/](shell_pixel/README.en.md) | Pixel-art night scene with rankings, monthly usage, time-of-day patterns and an optional sponsor footer |
+| `shell-pixel` | [shell_pixel/](shell_pixel/README.en.md) | Pixel-art night scene with titles, rankings, a yearly heatmap, time-of-day patterns and an optional sponsor footer |
 
 <p>
   <img src="shell_pixel/previews/overview-en.png" width="320" alt="English Shell Pixel year-in-review poster">

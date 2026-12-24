@@ -10,3 +10,10 @@ test:
 
 demo:
 	$(CLI) --from-summary examples/report.json --out wrapped/demo
+
+.PHONY: previews
+previews:
+	$(CLI) --from-summary examples/report.json --sponsor ucloud --out wrapped/previews
+	$(CLI) --from-summary examples/report.json --sponsor ucloud --lang en --out wrapped/previews
+	cp wrapped/previews/wrapped-2026-shell-pixel.png templates/shell_pixel/previews/overview.png
+	cp wrapped/previews/wrapped-2026-shell-pixel-en.png templates/shell_pixel/previews/overview-en.png

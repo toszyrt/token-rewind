@@ -1,6 +1,6 @@
 ---
 name: token-rewind
-description: Generate an offline AI coding year-in-review poster and usage report from local Codex, Claude Code, Antigravity and other harness logs. Look up API token prices or extend Token Rewind. 用于本机 AI 编程年报、年度像素海报、助手和模型用量盘点、API 单价查询及适配器、模板和赞助商扩展。支持中文和英文。
+description: Generate an AI coding year-in-review poster from local Codex, Claude Code, Antigravity and other harness logs. Optionally fill gaps from an account or saved report. Look up API prices or extend Token Rewind. 用于本机 AI 编程年报、换机补录、年度像素海报、助手和模型用量盘点、API 单价查询及适配器、模板和赞助商扩展。支持中文和英文。
 ---
 
 # Token Rewind · Token 倒带
@@ -30,8 +30,8 @@ python3 -B scripts/wrapped.py --list
 python3 -B scripts/wrapped.py --year 2026 --tz Asia/Shanghai --only codex claude_code antigravity --out /path/to/report
 ```
 
-- 默认交付一张 1080 × 1920 的 PNG，另附 Markdown 明细与 JSON 聚合数据。海报汇集年度用量、助手和模型排行、峰值、最晚收工、月度用量、时段和星期分布。
-- 说明海报的总开销是按本地 API 单价逐次估算的金额，和订阅实际支出可能不同。计价不全时说明覆盖率，档位不确定时保留区间。旧汇总没有 `cost` 时提示需要重扫，不用年度总量推算。
+- 默认交付一张 1080 × 1920 的 PNG，另附 Markdown 明细与 JSON 聚合数据。海报汇集年度用量、助手和模型排行、峰值、最晚收工、全年热力图、时段和星期分布。沿用程序生成的称号和等级，无估价时只显示称号。
+- Lv.1 至 Lv.10 按可计价请求的 API 开销估值划分，中英文共用人民币门槛。保留估价区间，等级取下限对应的档位。估价与实际支出可能不同。旧汇总没有 `cost` 时提示需要重扫，不用年度总量推算。
 - 默认随机选择一位可用赞助商，仅在页脚展示。用户要求无广告或无赞助时加 `--no-sponsor`。只做盘点时用 `--summary-only`。
 - 仅有活动记录时在海报上突出显示会话数。无可用记录时保留诊断报告，不生成空白海报。留意旧输出目录中其他批次的图片。
 - 更换模板或调整排版时，用 `--from-summary` 传入上次的汇总文件，避免扫描到新记录。下面的命令使用合成数据预览。
@@ -39,6 +39,17 @@ python3 -B scripts/wrapped.py --year 2026 --tz Asia/Shanghai --only codex claude
 ```sh
 python3 -B scripts/wrapped.py --from-summary examples/report.json --template shell-pixel --out wrapped/demo
 ```
+
+## 按需补录
+
+默认仅扫描本机。仅当用户明确要求查询某个助手的账号用量时，才为该助手传 `--account` 联网。`--only` 只限定扫描范围。只用现有授权，不自动登录或变更权限，不在聊天中索要密钥，不上传本机记录。缺少权限时保留本机结果，告知用户缺少什么。旧机器的文件可通过 `--history` 离线导入。[支持范围和示例](docs/accounts.md)。
+
+```sh
+python3 -B scripts/wrapped.py --lang zh --account codex --out /path/to/report/combined
+python3 -B scripts/wrapped.py --lang zh --history antigravity /path/to/old.json --out /path/to/report/combined
+```
+
+核对补入量、跳过的重叠日期和失败原因。同一助手同一天优先本机计量。补入的每日总量不提供会话、模型、小时、缓存或费用明细。已计价的 token 数只在明细中列出。
 
 ## 查询 API 单价
 
@@ -49,6 +60,6 @@ python3 -B scripts/wrapped.py --from-summary examples/report.json --template she
 ## 检查和交付
 
 1. 先看 Markdown 的来源表和跳过原因。检查记录跨度、缓存占比和无用量会话。若压缩记录被跳过，优先换可用的 Python 3.14+，也可用环境已有的 `zstandard` 模块或 `zstd` 命令后重跑。
-2. 总量基于可读日志，包含有记录的缓存及子代理。主会话最多的助手排第一。收工按凌晨 4 点换日并需随后 60 分钟无主会话活动。明确它是估算，说明可见的起止日期与缺失来源。
+2. 总量包括本机可核实的缓存读取和子代理用量，以及实际补入的用量。助手排行和收工估算只看本机主会话。收工按凌晨 4 点换日并需随后 60 分钟无主会话活动。说明可见的起止日期与缺失来源。
 3. 查看 PNG，确认数字和排版。只分享用户选择的成品。JSON 和 Markdown 保留模型标识和活动日期，适合私人核对。不要把个人日志、对话、路径、登录文件或真实汇总数据放入技能包。
 4. 支持范围、来源与限制见 [助手索引](harnesses/README.md)与[统计口径](docs/metrics.md)。贡献助手、模板或赞助商时阅读[扩展指南](CONTRIBUTING.md)。使用 `--from-summary examples/report.json` 预览合成数据，指定赞助商可加 `--sponsor ucloud`。

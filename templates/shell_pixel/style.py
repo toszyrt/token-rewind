@@ -85,13 +85,32 @@ def panel(canvas, y, height):
         canvas.rect(x, y + dy, width, height - dh, color)
 
 
-def header(canvas, year):
+CUP = (
+    "..yyyyyyy..",
+    "yywwyyyyoyy",
+    "y.ywyyyo..y",
+    "y.ywyyyoo.y",
+    ".y.yyyyo.y.",
+    "..y.yyo.y..",
+    "....yyo....",
+    ".....y.....",
+    "....yyy....",
+    "...ooooo...",
+)
+
+
+def header(canvas, year, *, combined=False, milestone=""):
     canvas.rect(0, 0, WIDTH, 52, "1B2147")
     canvas.rect(0, 50, WIDTH, 4, "3C4678")
     for x, color in zip([54, 94, 134], [PINK, GOLD, MINT]):
         canvas.rect(x - 11, 20, 22, 12, color)
         canvas.rect(x - 6, 15, 12, 22, color)
-    canvas.text(540, 26, "~/token-rewind", 3, DIM, "center", gap=1)
+    title = "~/token-rewind" + (
+        ("  +  history" if english() else "  +  历史补录") if combined else ""
+    )
+    canvas.text(176, 26, title, 3, DIM, gap=1, limit=540)
+    if milestone:
+        canvas.text(957, 26, milestone, 3, GOLD, "right", 1, gap=1)
     canvas.text(1022, 26, ">_", 4, MINT, "right", 1)
     for i in range(14):
         color = f"{11 + i // 3:02x}{15 + i // 2:02x}{39 + 3 * i:02x}"

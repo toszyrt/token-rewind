@@ -8,7 +8,7 @@ Honor the user's explicit output language first. Otherwise follow the natural la
 
 ## Generate a report
 
-Run the bundled script with Python 3.11 or newer. Examples assume the skill root. From another working directory, use an absolute script path and set `--out` to the task's output directory. Scanning and rendering work offline.
+Run the bundled script with Python 3.11 or newer. Examples assume the skill root. From another working directory, use an absolute script path and set `--out` to the task's output directory. The default scan runs offline.
 
 ```sh
 python3 -B scripts/wrapped.py --lang en --out /path/to/report
@@ -21,8 +21,8 @@ python3 -B scripts/wrapped.py --lang en --list
 python3 -B scripts/wrapped.py --lang en --year 2026 --tz Asia/Shanghai --only codex claude_code antigravity --out /path/to/report
 ```
 
-- A full export writes `wrapped-YYYY-shell-pixel-en.png`, `wrapped-YYYY-en.md` and `wrapped-YYYY-en.json`. The PNG is one 1080 × 1920 poster. Use `--summary-only` for a report without a poster.
-- Explain the API cost as a per-request estimate using local rates. Report partial coverage or a range when shown. Subscriptions can change actual charges. If an old summary lacks `cost`, explain that pricing requires a fresh scan.
+- A full export writes `wrapped-YYYY-shell-pixel-en.png`, `wrapped-YYYY-en.md` and `wrapped-YYYY-en.json`. The single 1080 × 1920 poster includes a year-long heatmap. Keep the generated title and level. If no estimate is available, show the title alone. Use `--summary-only` for a report without a poster.
+- Levels from Lv.1 to Lv.10 use the estimated API cost of priced requests. Both languages use the same CNY thresholds. Preserve any cost range and use its lower bound for the level. Actual charges can differ. If an old summary lacks `cost`, explain that pricing requires a fresh scan.
 - The footer shows one randomly selected sponsor. Use `--no-sponsor` for an ad-free request or `--sponsor ucloud` to preview that sponsor.
 - Without token counts, the poster emphasizes sessions. When there is no activity, report the diagnostics. Check for stale images from previous runs.
 - To redraw the same data or change languages, pass a saved JSON file via `--from-summary`. This renders only the PNG. Preview with synthetic data as follows.
@@ -31,6 +31,17 @@ python3 -B scripts/wrapped.py --lang en --year 2026 --tz Asia/Shanghai --only co
 python3 -B scripts/wrapped.py --lang en --from-summary examples/report.json --template shell-pixel --out wrapped/demo
 ```
 
+## Fill gaps on request
+
+Use `--account` only when the user explicitly asks to query a named assistant’s account. `--only` selects local sources and grants no network access. Use existing authorization. Never sign in automatically, change permissions, ask for secrets in chat or upload local records. If access is missing, keep local results and explain the gap. Use `--history` for an offline import from an old computer. See [coverage and examples](docs/accounts.en.md).
+
+```sh
+python3 -B scripts/wrapped.py --lang en --account codex --out /path/to/report/combined
+python3 -B scripts/wrapped.py --lang en --history antigravity /path/to/old.json --out /path/to/report/combined
+```
+
+Check added tokens, skipped dates and failures. Local measurements take precedence per assistant and date. Imported days supply no session, model, hourly, cache or cost details. Keep the priced token count in the detailed report only.
+
 ## Look up API prices
 
 Run `python3 -B scripts/wrapped.py --lang en --prices` with optional model IDs or `--from-summary /path/to/report/wrapped-2026-en.json`. These queries use the [local price catalog](pricing/README.en.md) without reading logs. The three rates cover uncached input, cached input and output per million text tokens. English displays USD and Chinese displays CNY. Both use one source price per tier and the exchange rate from [fx.json](pricing/fx.json). The † marker indicates approximate conversions. Give the check date, region, tier and any alias mapping. Annual totals lack the request details needed for billing.
@@ -38,6 +49,6 @@ Run `python3 -B scripts/wrapped.py --lang en --prices` with optional model IDs o
 ## Verify and deliver
 
 1. Inspect the Markdown source table, date range, skipped records and sessions without usage. For missing compressed logs, retry with an available Python 3.14+ interpreter, the `zstandard` module or the `zstd` command.
-2. Report the coverage and gaps. Recorded cache reads and subagent usage contribute to the total. Main sessions determine the favorite assistant. Latest sign-off is an estimate based on a 04:00 cutoff followed by 60 minutes without main-session activity.
+2. Report the date range and any missing sources. Recorded cache reads, subagent usage and accepted daily imports contribute to the total. Local main sessions determine the favorite assistant and latest sign-off. Sign-off is an estimate based on a 04:00 cutoff followed by 60 minutes without main-session activity.
 3. Check the PNG. Keep logs, conversations, local paths, credentials and private reports out of the skill package. Share only the selected artifacts. Markdown and JSON contain model identifiers and dates.
 4. Consult the [assistant index](harnesses/README.en.md), [metric definitions](docs/metrics.en.md) and [contribution guide](CONTRIBUTING.en.md) for data sources, limitations and extension points.

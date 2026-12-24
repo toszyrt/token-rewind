@@ -1,32 +1,54 @@
-"""A short monthly summary and two usage distributions."""
+"""A Monday-first calendar heatmap and two usage distributions."""
 
+from bisect import bisect_left
+from calendar import isleap
+from datetime import date, timedelta
+
+from token_rewind.accounts import has_history
 from token_rewind.i18n import english, text
 
-from .style import DIM, GOLD, INK, LILAC, LINE, MINT, MONTHS, compact, dashes, date_label
+from .style import DIM, GOLD, INK, LILAC, MINT, MONTHS, date_label
 
 WEEKDAYS = "一二三四五六日"
 DAYS_EN = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
-def _monthly(canvas, report, y):
-    amounts = report["monthly_tokens"]
-    if not amounts:
-        return
-    if len(amounts) > 3:
-        key = min(amounts, key=lambda k: (-amounts[k], k))
-        month = int(key[5:7])
-        title = text(f"用量最高的月份   {month}月", f"Peak month   {MONTHS[month - 1]}")
-        line = f"{title}   {compact(amounts[key])} TOKENS"
-        canvas.text(540, y, line, 3, DIM, "center", gap=1, limit=950)
-        return
-    step = 960 // len(amounts)
-    for i, (key, count) in enumerate(sorted(amounts.items())):
-        if i:
-            canvas.rect(60 + step * i - 2, y - 13, 4, 26, LINE)
-        x = 60 + step * i + step // 2
-        month = int(key[5:7])
-        label = text(f"{month}月", MONTHS[month - 1])
-        canvas.text(x, y, f"{label}  {compact(count)}", 3, DIM, "center", gap=1, limit=step - 20)
+# Rank positive days within the report. Outliers do not wash out ordinary days.
+HEAT = ("20516A", "197F84", "29B59D", MINT)
+
+
+def calendar_cells(report):
+    first = date(report["year"], 1, 1)
+    count = 365 + int(isleap(first.year))
+    days = report["daily_tokens"] if report["tokens"] else dict.fromkeys(report["active_dates"], 1)
+    ranked = sorted(n for n in days.values() if n > 0)
+    peak = report["peak"]["date"] if report["peak"] and report["tokens"] else None
+    for i in range(count):
+        day = first + timedelta(days=i)
+        week, row = divmod(i + first.weekday(), 7)
+        key = day.isoformat()
+        n = days.get(key, 0)
+        if key == peak:
+            color = GOLD
+        elif not n:
+            color = "1D264A"
+        elif ranked[0] == ranked[-1]:
+            color = MINT
+        else:
+            color = HEAT[4 * bisect_left(ranked, n) // len(ranked)]
+        yield day, week, row, color
+
+
+def _calendar(canvas, report, top):
+    cells = list(calendar_cells(report))
+    columns = cells[-1][1] + 1  # A leap year starting on Sunday spans 54 calendar weeks.
+    edges = [62 + round(959 * i / columns) for i in range(columns + 1)]
+    for day, week, row, color in cells:
+        x = edges[week]
+        if day.day == 1:
+            name = MONTHS[day.month - 1] if english() else f"{day.month}月"
+            canvas.text(x, top - 23, name, 2, DIM, gap=1)
+        canvas.rect(x, top + row * 16, edges[week + 1] - x - 3, 13, color)
 
 
 def _distribution(canvas, values, title, best, x, width, bottom, height, *, weekly=False):
@@ -63,8 +85,8 @@ def draw(canvas, report, *, bottom):
     """Leave more space for the charts when the sponsor slot is unused."""
     extra = bottom - 1738
     hours, weekdays = report["hourly_tokens"], report["weekday_tokens"]
-    if not hours or not max(hours):
-        dashes(canvas, 60, 1490, 960)
+    _calendar(canvas, report, 1408 + extra // 4)
+    if not weekdays or not max(weekdays):
         span = report["streak_dates"]
         if span:
             title = text("连续活跃最长的一段", "Longest streak")
@@ -77,13 +99,35 @@ def draw(canvas, report, *, bottom):
         )
         canvas.text(540, 1650 + extra // 2, note, 3, DIM, "center")
         return
-    _monthly(canvas, report, 1489 + extra // 6)
-    hour = hours.index(max(hours))
     day = weekdays.index(max(weekdays))
     height = 93 + extra // 2
-    peak = text("高峰", "Peak") + f" {hour:02}:00"
     width = 448
-    _distribution(canvas, hours, text("分时用量", "By hour"), peak, 62, width, bottom - 50, height)
+    if hours and max(hours):
+        hour = hours.index(max(hours))
+        peak = text("高峰", "Peak") + f" {hour:02}:00"
+        label = (
+            text("本机分时", "Local hour") if has_history(report) else text("分时用量", "By hour")
+        )
+        _distribution(canvas, hours, label, peak, 62, width, bottom - 50, height)
+    else:
+        # Daily-only history still supports a split by weekday and weekend.
+        share = sum(weekdays[5:]) / sum(weekdays)
+        split = round(24 * (1 - share))
+        y = bottom - 50 - height
+        canvas.text(62, y - 42, text("工作日", "Mon-Fri"), 3, INK, weight=1)
+        canvas.text(510, y - 42, text("周末", "Weekend"), 3, INK, "right", weight=1)
+        for i in range(24):
+            left = round(i * (width + 4) / 24)
+            right = round((i + 1) * (width + 4) / 24)
+            canvas.rect(
+                62 + left,
+                y + height // 3,
+                right - left - 4,
+                height // 3,
+                MINT if i < split else LILAC,
+            )
+        canvas.text(62, bottom - 36, f"{100 - round(100 * share)}%", 4, MINT, weight=1)
+        canvas.text(510, bottom - 36, f"{round(100 * share)}%", 4, LILAC, "right", weight=1)
     best = text(f"周{WEEKDAYS[day]}最多", f"Peak {DAYS_EN[day]}")
     _distribution(
         canvas,
