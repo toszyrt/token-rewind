@@ -51,7 +51,7 @@ date,tokens
 2026-04-02,87000
 ```
 
-`--history` and `--only` accept [all 24 assistant IDs](../harnesses/README.en.md), including tools with local installation detection only. Repeat `--history` once per distinct assistant. Each assistant can use either `--account` or one history file.
+`--history` and `--only` accept [all 25 assistant IDs](../harnesses/README.en.md), including tools with local installation detection only. Repeat `--history` once per distinct assistant. Each assistant can use either `--account` or one history file.
 
 ## Verify the merge
 

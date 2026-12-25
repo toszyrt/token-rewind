@@ -4,7 +4,7 @@
 
 默认语言为中文（`--lang zh`）。使用 `--lang en` 导出英文报告时，`--only` 的 ID 和计量口径保持一致。新增静态提示可使用 [text(zh, en)](../token_rewind/i18n.py) 选择语言。
 
-`--only` 和离线导入 `--history` 接受全部 24 个助手 ID。运行 `--list` 查看清单。默认尝试用已有授权补齐账号用量，加 `--offline` 禁止查询账号。点击下表中的名称查看来源与限制，点击 ID 查看读取代码。
+`--only` 和离线导入 `--history` 接受全部 25 个助手 ID。运行 `--list` 查看清单。默认尝试用已有授权补齐账号用量，加 `--offline` 禁止查询账号。点击下表中的名称查看来源与限制，点击 ID 查看读取代码。
 
 ## 本机可读取用量
 
@@ -20,6 +20,7 @@
 | [OpenCode](opencode/README.md) | [`opencode`](opencode/adapter.py) | `~/.local/share/opencode/opencode.db` | [测试](opencode/test_adapter.py) |
 | [Pi](pi/README.md) | [`pi`](pi/adapter.py) | `~/.pi/agent/sessions` | [测试](pi/test_adapter.py) |
 | [Roo Code](roo_code/README.md) | [`roo_code`](roo_code/adapter.py) | 编辑器的 `globalStorage/rooveterinaryinc.roo-cline/tasks` | [测试](roo_code/test_adapter.py) |
+| [WorkBuddy](workbuddy/README.md) | [`workbuddy`](workbuddy/adapter.py) | `~/.workbuddy/projects` | [测试](workbuddy/test_adapter.py) |
 
 Cline 和 Roo Code 共享 [编辑器日志解析](./_shared/cline_logs.py)。Codex 的[补充回归测试](codex/test_usage.py)覆盖压缩文件、归档镜像和跨年计数器重置。
 
