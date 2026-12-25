@@ -51,7 +51,7 @@ date,tokens
 2026-04-02,87000
 ```
 
-`--history` 和 `--only` 支持 [全部 24 个助手 ID](../harnesses/README.md)，包括本机仅检测安装痕迹的工具。可为不同助手重复传入 `--history`，每个助手限一份文件。同一助手在 `--account` 和 `--history` 中只能选一种。
+`--history` 和 `--only` 支持 [全部 25 个助手 ID](../harnesses/README.md)，包括本机仅检测安装痕迹的工具。可为不同助手重复传入 `--history`，每个助手限一份文件。同一助手在 `--account` 和 `--history` 中只能选一种。
 
 ## 合并后如何核对
 

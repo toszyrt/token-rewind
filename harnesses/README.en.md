@@ -2,7 +2,7 @@
 
 [简体中文](README.md)
 
-`--only` and offline `--history` imports accept all 24 assistant IDs. Run `--list` for the full list. By default, scans try to fill gaps from authorized accounts. Add `--offline` to skip account queries. Each assistant name below links to its package notes and each ID links to the reader.
+`--only` and offline `--history` imports accept all 25 assistant IDs. Run `--list` for the full list. By default, scans try to fill gaps from authorized accounts. Add `--offline` to skip account queries. Each assistant name below links to its package notes and each ID links to the reader.
 
 ## Local usage records
 
@@ -18,6 +18,7 @@
 | [OpenCode](opencode/README.en.md) | [`opencode`](opencode/adapter.py) | `~/.local/share/opencode/opencode.db` | [Tests](opencode/test_adapter.py) |
 | [Pi](pi/README.en.md) | [`pi`](pi/adapter.py) | `~/.pi/agent/sessions` | [Tests](pi/test_adapter.py) |
 | [Roo Code](roo_code/README.en.md) | [`roo_code`](roo_code/adapter.py) | Editor `globalStorage/rooveterinaryinc.roo-cline/tasks` | [Tests](roo_code/test_adapter.py) |
+| [WorkBuddy](workbuddy/README.en.md) | [`workbuddy`](workbuddy/adapter.py) | `~/.workbuddy/projects` | [Tests](workbuddy/test_adapter.py) |
 
 Cline and Roo Code share an [editor log parser](_shared/cline_logs.py). The [additional Codex tests](codex/test_usage.py) cover compressed logs, archived copies and counter resets across year boundaries.
 
