@@ -1,6 +1,7 @@
 """WorkBuddy local session transcripts. One usage snapshot per recorded model response."""
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from harnesses._shared.usage import request_split
@@ -28,10 +29,19 @@ def _usage(usage):
     return total, cached, split
 
 
-def _stamp(value):
-    if type(value) in (int, float) and value > 10**11:
-        return value / 1000
-    return value
+def _stamp(value) -> float | None:
+    """Compare only valid instants so a bad copy cannot displace a usable snapshot."""
+    try:
+        if type(value) in (int, float):
+            seconds = value / 1000 if value > 10**11 else value
+            return datetime.fromtimestamp(seconds, timezone.utc).timestamp()
+        if isinstance(value, str):
+            dt = datetime.fromisoformat(value)
+            if dt.tzinfo is not None:
+                return dt.astimezone(timezone.utc).timestamp()
+    except (ValueError, OverflowError, OSError):
+        return None
+    return None
 
 
 def scan(home: Path, sink: EventSink) -> None:
@@ -45,7 +55,7 @@ def scan(home: Path, sink: EventSink) -> None:
         if path.is_symlink() or not path.is_file():
             continue
         parts = path.relative_to(root).parts
-        child = "subagents" in parts or path.stem.startswith("agent-")
+        child = len(parts) >= 4 and parts[-2] == "subagents" and path.stem.startswith("agent-")
         try:
             with path.open("rb") as source:
                 for raw in source:
@@ -58,20 +68,24 @@ def scan(home: Path, sink: EventSink) -> None:
                         continue
                     if not isinstance(row, dict):
                         continue
+                    if row.get("type") not in ("function_call", "message"):
+                        continue
                     msg = row.get("message")
                     if not isinstance(msg, dict) or "usage" not in msg:
+                        continue
+                    # Some response records omit the role. Reject explicit non-assistant roles.
+                    if any(obj.get("role") not in (None, "assistant") for obj in (row, msg)):
                         continue
                     data = row.get("providerData")
                     data = data if isinstance(data, dict) else {}
                     mid = data.get("messageId") or row.get("id")
                     stamp = _stamp(row.get("timestamp"))
-                    if not isinstance(mid, str) or type(stamp) not in (int, float, str):
+                    if not isinstance(mid, str) or not mid or stamp is None:
                         sink.skip("缺少消息 ID 或时间")
                         continue
                     if child:
                         # Subagent logs live under <project>/<parent session>/subagents/.
-                        parent = parts[-3] if len(parts) >= 4 else path.parent.name
-                        sid = f"{parent}/{path.stem}"
+                        sid = f"{parts[-3]}/{path.stem}"
                     else:
                         sid = row.get("sessionId")
                         if not isinstance(sid, str) or not sid:

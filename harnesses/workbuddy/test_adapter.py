@@ -23,6 +23,72 @@ def snap(sid, mid, inp, out, cached=None, total=None, model="glm-5.3", stamp=STA
 
 
 class WorkBuddyTests(AdapterTestCase):
+    def write_rows(self, relative_path, *rows):
+        path = self.home / ".workbuddy/projects" / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(map(json.dumps, rows)))
+
+    def test_deduplicate_by_instant_across_timestamp_formats(self):
+        start = 1_767_225_600  # 2026-01-01 00:00 UTC
+        self.write_rows(
+            "demo/s.jsonl",
+            snap("s", "m1", 8, 2, stamp=start * 1000),
+            snap("s", "m1", 8, 2, stamp="2026-01-01T00:00:01Z"),
+            snap("s", "m1", 18, 2, stamp="invalid"),
+            snap("s", "m2", 9, 2, stamp="2026-01-01T08:00:00+08:00"),
+            snap("s", "m2", 9, 2, stamp="2026-01-01T00:00:02Z"),
+            snap("s", "m3", 10, 2, stamp=start + 3),
+            snap("s", "m3", 20, 2, stamp="2026-01-01T00:00:04"),
+        )
+
+        adapter.scan(self.home, self.sink)
+
+        self.assertEqual(self.sink.skipped, 2)
+        self.assertCountEqual(
+            self.sink.rows,
+            [
+                Event("s", start + 1, 10, "glm-5.3", cached=0),
+                Event("s", start + 2, 11, "glm-5.3", cached=0),
+                Event("s", start + 3, 12, "glm-5.3", cached=0),
+            ],
+        )
+
+    def test_only_model_responses_contribute_usage(self):
+        assistant = dict(snap("s", "m1", 8, 2), type="message")
+        assistant["message"]["role"] = "assistant"
+        user = dict(snap("s", "m2", 9, 2), type="message")
+        user["message"]["role"] = "user"
+        self.write_rows(
+            "demo/s.jsonl",
+            assistant,
+            user,
+            dict(snap("s", "m3", 10, 2), type="message", role="user"),
+            dict(snap("s", "m4", 11, 2), type="function_call_result"),
+            dict(snap("s", "m1", 12, 2), type="reasoning"),
+            dict(snap("s", "m5", 13, 2), type="message", role="assistant"),
+        )
+
+        adapter.scan(self.home, self.sink)
+
+        self.assertCountEqual(
+            self.sink.rows,
+            [Event("s", STAMP / 1000, size, "glm-5.3", cached=0) for size in (10, 15)],
+        )
+
+    def test_workspace_or_file_name_alone_does_not_imply_subagent(self):
+        self.write_rows("subagents/s.jsonl", snap("s", "m1", 8, 2))
+        self.write_rows("demo/agent-a.jsonl", snap("agent-a", "m2", 9, 2))
+
+        adapter.scan(self.home, self.sink)
+
+        self.assertCountEqual(
+            self.sink.rows,
+            [
+                Event("s", STAMP / 1000, 10, "glm-5.3", cached=0),
+                Event("agent-a", STAMP / 1000, 11, "glm-5.3", cached=0),
+            ],
+        )
+
     def test_snapshots_missing_cache_and_bad_lines(self):
         folder = self.home / ".workbuddy/projects/demo"
         folder.mkdir(parents=True)

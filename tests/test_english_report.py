@@ -41,6 +41,22 @@ class EnglishReportTests(unittest.TestCase):
         self.assertEqual(localize_report(report), raw)
         self.assertIn("年 AI 编程报告", markdown(raw))
 
+    def test_workbuddy_note_round_trip(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".workbuddy/projects").mkdir(parents=True)
+            raw = collect(root, 2026, timezone.utc, NOW, only=["workbuddy"])
+        self.assertIn(
+            "按模型响应的消息 ID 去重，input_tokens 含缓存读取。", raw["sources"][0]["notes"]
+        )
+        with language("en"):
+            report = localize_report(raw)
+            output = markdown(report)
+        self.assertNotRegex(json.dumps(report, ensure_ascii=False), HAN)
+        self.assertNotRegex(output, HAN)
+        self.assertIn("input_tokens includes cache reads.", output)
+        self.assertEqual(localize_report(report), raw)
+
     def test_example_includes_prices_and_statistics(self):
         path = Path(__file__).resolve().parents[1] / "examples" / "report.json"
         raw = json.loads(path.read_text(encoding="utf-8"))

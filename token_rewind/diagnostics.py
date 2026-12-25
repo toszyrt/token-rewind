@@ -86,6 +86,9 @@ _MESSAGES = {
     "无法解析的 Pi 会话行": "Invalid Pi session record",
     "Pi 条目缺少时间": "Missing timestamp in a Pi entry",
     "无法读取 Pi 会话文件": "Could not read the Pi session file",
+    # WorkBuddy
+    "按模型响应的消息 ID 去重，input_tokens 含缓存读取。": "Each model response counts once per message ID. "
+    "input_tokens includes cache reads.",
     # Sample adapter
     "示例记录格式无效": "Invalid example record",
     "示例文件不可读": "Could not read the example file",
