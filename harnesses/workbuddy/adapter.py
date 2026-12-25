@@ -23,8 +23,7 @@ def _usage(usage):
     if type(cached) is not int or not 0 <= cached <= inp:
         return total, None, None
     split = request_split(total, inp, cached, out, 0, inclusive=True)
-    reported = usage.get("total_tokens")
-    if split is not None and reported != total:
+    if split is not None and usage.get("total_tokens", total) != total:
         split = None
     return total, cached, split
 

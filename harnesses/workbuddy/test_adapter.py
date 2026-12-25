@@ -92,6 +92,18 @@ class WorkBuddyTests(AdapterTestCase):
         self.assertEqual(self.sink.rows, [Event("s", STAMP / 1000, None, "glm-5.3")])
         self.assertEqual(self.sink.rows[0].split, None)
 
+    def test_missing_total_keeps_usage_split(self):
+        folder = self.home / ".workbuddy/projects/demo"
+        folder.mkdir(parents=True)
+        row = snap("s", "m", 10, 4, cached=6)
+        del row["message"]["usage"]["total_tokens"]
+        (folder / "s.jsonl").write_text(json.dumps(row))
+
+        adapter.scan(self.home, self.sink)
+
+        self.assertEqual(self.sink.rows, [Event("s", STAMP / 1000, 14, "glm-5.3", cached=6)])
+        self.assertEqual(self.sink.rows[0].split, TokenSplit(4, 6, 4))
+
     def test_missing_directory_stays_undetected(self):
         adapter.scan(self.home, self.sink)
         self.assertFalse(self.sink.detected)
