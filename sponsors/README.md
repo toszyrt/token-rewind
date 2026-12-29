@@ -6,7 +6,7 @@
 
 每个赞助商一个目录，只有数据文件。示例为 [UCloud 星图](https://www.ucloud.cn/site/active/astraflow-credit) 的[文案与链接](ucloud/sponsor.json)和[二维码矩阵](ucloud/qr.txt)。
 
-支持赞助的模板每次导出从可用目录中等概率抽取一位，仅在海报页脚展示。没有可用素材时隐藏整个赞助区，图表自动延展。可用 `--no-sponsor` 关闭赞助，或用 `--sponsor ucloud` 固定预览。选取过程不使用用户画像，汇总 JSON 和 Markdown 不写入赞助信息。
+默认导出纯净无赞助的海报，图表自动占满底部空间。需要展示赞助页脚时，在支持赞助位的模板上显式传入 `--sponsor <id>`（例如 `--sponsor ucloud`）。汇总 JSON 和 Markdown 始终不写入赞助信息。`--no-sponsor` 仍保留作为显式关闭参数。
 
 ## 英文文案
 

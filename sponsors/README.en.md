@@ -4,7 +4,7 @@
 
 Each sponsor has a directory containing data files only. [UCloud AstraFlow](https://www.ucloud.cn/site/active/astraflow-credit) provides an example of the [copy and URL](ucloud/sponsor.json) and the [QR matrix](ucloud/qr.txt).
 
-For each export, a template with sponsor support picks one eligible sponsor with equal probability. The sponsor appears only in the poster footer. If no valid assets are available, the charts expand into the space. Use `--no-sponsor` to hide the entire section or `--sponsor ucloud` for a fixed preview. The selection uses no profile data. JSON and Markdown reports omit sponsorship information.
+Posters are clean and sponsor-free by default, letting the charts expand across the bottom area. To display a sponsor footer on a template that supports it, opt in explicitly with `--sponsor <id>` (for example, `--sponsor ucloud`). JSON and Markdown reports never include sponsorship information, and `--no-sponsor` remains accepted for compatibility.
 
 ## Localize the copy
 

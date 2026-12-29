@@ -43,12 +43,20 @@ python3 -B -m token_rewind --lang en --year 2026 --tz Asia/Shanghai --history an
 
 The export above creates `wrapped/wrapped-2026-en.json`. Replace `/path/to/old.json` with the path to your copy. New summaries have `daily_tokens` for each source. Older summaries work only when a single source has tokens.
 
-A UTF-8 CSV must start with `date,tokens`. Include each ISO date once with a nonnegative integer token count.
+UTF-8 CSV imports support two formats:
+
+1. **Daily summary CSV**: Header must be `date,tokens`, listing each ISO date once with a nonnegative integer token count.
 
 ```csv
 date,tokens
 2026-04-01,125000
 2026-04-02,87000
+```
+
+2. **Cursor personal usage export CSV**: Pass the CSV downloaded from the Cursor dashboard Usage tab directly (containing `Date` and `Total Tokens` columns). Events are converted to the report time zone and aggregated per local day automatically:
+
+```sh
+python3 -B -m token_rewind --lang en --history cursor /path/to/usage-events.csv
 ```
 
 `--history` and `--only` accept [all 25 assistant IDs](../harnesses/README.en.md), including tools with local installation detection only. Repeat `--history` once per distinct assistant. Each assistant can use either `--account` or one history file.

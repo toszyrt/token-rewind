@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Token Rewind · AI Coding Wrapped Playground</title>
+  <style>
+    :root {
+      --bg: #080b1e;
+      --surface: #121836;
+      --panel: #192149;
+      --line: #2e3b6e;
+      --ink: #fff3d8;
+      --dim: #a8b0dc;
+      --mint: #5df8cd;
+      --gold: #ffcf68;
+      --lilac: #b8a0ff;
+      --pink: #ff868f;
+      --red: #d94522;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 18% 0%, #1a2152 0%, var(--bg) 55%);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 16, 40, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+    .dots { display: inline-flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 2px; }
+    .brand-tag {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(93, 248, 205, 0.12);
+      color: var(--mint);
+      border: 1px solid rgba(93, 248, 205, 0.35);
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill-btn {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .pill-btn:hover { border-color: var(--mint); }
+    .pill-btn.active { background: var(--mint); color: #0a0e25; border-color: var(--mint); font-weight: 700; }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dropzone {
+      border: 2px dashed var(--line);
+      border-radius: 8px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(25, 33, 73, 0.45);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--mint);
+      background: rgba(93, 248, 205, 0.08);
+    }
+    .dropzone strong { color: var(--mint); display: block; margin-bottom: 4px; font-size: 14px; }
+    .dropzone small { color: var(--dim); font-size: 12px; display: block; }
+    .privacy-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--mint);
+      background: rgba(93, 248, 205, 0.08);
+      border: 1px solid rgba(93, 248, 205, 0.25);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .theme-btn {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 10px 6px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .theme-btn span { display: block; font-size: 11px; color: var(--dim); margin-top: 3px; }
+    .theme-btn.active {
+      border-color: var(--gold);
+      background: rgba(255, 207, 104, 0.14);
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .theme-btn.active span { color: var(--ink); }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .toggle-row input { accent-color: var(--mint); width: 16px; height: 16px; cursor: pointer; }
+    .roi-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .roi-input-row input {
+      flex: 1;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 13px;
+    }
+    .roi-input-row input:focus { outline: none; border-color: var(--gold); }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--dim);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .preset:hover { border-color: var(--gold); color: var(--gold); }
+    .roi-badge {
+      margin-top: 10px;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(255, 207, 104, 0.12);
+      border: 1px solid rgba(255, 207, 104, 0.35);
+      color: var(--gold);
+      display: none;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: var(--mint);
+      color: #0a0e25;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--lilac); color: var(--lilac); }
+    .cli-hint {
+      font-size: 12px;
+      color: var(--dim);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .cli-hint code { color: var(--mint); }
+
+    .stage {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .stage-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--dim);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 82vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      image-rendering: pixelated;
+    }
+    .status-toast {
+      font-size: 12px;
+      color: var(--mint);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <span class="dots">
+          <span class="dot" style="background:var(--pink)"></span>
+          <span class="dot" style="background:var(--gold)"></span>
+          <span class="dot" style="background:var(--mint)"></span>
+        </span>
+        <span>~/token-rewind</span>
+        <span class="brand-tag" data-i18n="playgroundTag">Browser Studio</span>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn active" id="lang-zh">中文 (¥)</button>
+        <button class="pill-btn" id="lang-en">English ($)</button>
+        <a class="pill-btn" href="https://github.com/toszyrt/token-rewind" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="card">
+        <h2>
+          <span data-i18n="dataTitle">Data Source</span>
+          <button class="preset" id="reset-demo" data-i18n="resetDemo">Demo Data</button>
+        </h2>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept=".json,application/json" hidden />
+          <strong data-i18n="dropHead">Drop wrapped-2026.json here</strong>
+          <small data-i18n="dropSub">or click to browse your local summary JSON</small>
+        </label>
+        <div class="privacy-note" data-i18n="privacyNote">
+          100% browser-local canvas rendering. Your JSON never leaves this tab.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="styleTitle">Poster Style</h2>
+        <div class="theme-grid">
+          <button class="theme-btn active" data-theme="pixel-card">
+            Pixel Card
+            <span>16:9</span>
+          </button>
+          <button class="theme-btn" data-theme="receipt">
+            Receipt
+            <span>9:16</span>
+          </button>
+          <button class="theme-btn" data-theme="shell-pixel">
+            Shell Pixel
+            <span>9:16</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="privacyTitle">Privacy &amp; Shy Mode</h2>
+        <label class="toggle-row">
+          <span data-i18n="hideCost">Hide API cost &amp; level</span>
+          <input type="checkbox" id="opt-hide-cost" />
+        </label>
+        <label class="toggle-row">
+          <span data-i18n="hideModels">Anonymize all model names</span>
+          <input type="checkbox" id="opt-hide-models" />
+        </label>
+        <label class="toggle-row">
+          <span data-i18n="hideSignoff">Hide latest sign-off time</span>
+          <input type="checkbox" id="opt-hide-signoff" />
+        </label>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="roiTitle">Subscription ROI Meter</h2>
+        <div class="roi-input-row">
+          <input type="number" id="roi-spent" min="0" step="10" placeholder="e.g. 1400" />
+          <button class="preset" id="roi-clear" data-i18n="clear">Clear</button>
+        </div>
+        <div class="presets" id="roi-presets"></div>
+        <div class="roi-badge" id="roi-output"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="btn-download" data-i18n="downloadBtn">Download PNG</button>
+        <button class="btn-secondary" id="btn-copy" data-i18n="copyBtn">Copy Caption</button>
+      </div>
+
+      <div class="cli-hint">
+        <div style="margin-bottom:4px" data-i18n="cliHint">Generate your own JSON locally (zero deps):</div>
+        <code>uvx token-rewind --template all</code>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="stage-meta">
+        <span id="stage-info">Demo · 2026 · 1280 × 720</span>
+        <span class="status-toast" id="toast"></span>
+      </div>
+      <canvas id="canvas" width="1280" height="720"></canvas>
+    </section>
+  </main>
+
+  <script>
+    const FX_CNY_PER_USD = 6.7081;
+    const LEVELS_CNY = [0, 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000];
+    const KNOWN_MODEL = /^(?:gpt|o[1-9]|claude|gemini|grok|qwen|deepseek|llama|mistral|glm|kimi|codex|sonnet|opus|haiku|mixtral|gemma|minimax|doubao|hunyuan|ernie|command|nova|jamba|mercury|sonar|mimo)[a-z0-9.+:_-]{0,26}$/;
+
+    function buildDemoReport() {
+      // Deterministic synthetic 2026 sample matching examples/report.json totals & structure.
+      const daily = {};
+      const start = new Date(Date.UTC(2026, 0, 1));
+      let seed = 20260101;
+      const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(start.getTime() + i * 86400000);
+        const wd = (d.getUTCDay() + 6) % 7;
+        const iso = d.toISOString().slice(0, 10);
+        if (iso === "2026-08-22") { daily[iso] = 4087006; continue; }
+        const p = wd >= 5 ? 0.45 : 0.82;
+        if (rand() < p) daily[iso] = Math.round(350000 + rand() * 2800000);
+      }
+      return {
+        schema: 1,
+        year: 2026,
+        timezone: "Asia/Shanghai",
+        first_date: "2026-01-01",
+        last_date: "2026-12-31",
+        tokens: 418416337,
+        cached_read: 233852567,
+        cache_coverage: 418416337,
+        sessions: 1156,
+        subagents: 297,
+        active_days: 260,
+        longest_streak: 27,
+        usage_streak: 27,
+        weekday_tokens: [67219311, 70664504, 78759818, 74901884, 64856172, 28059089, 33955559],
+        hourly_tokens: [11224320, 19685527, 33333, 0, 0, 0, 19326560, 17523292, 17467539, 46628761, 23666067, 21082659, 16066615, 15608644, 42861020, 27513761, 20440780, 16943966, 16442750, 10765785, 15859868, 37621341, 9154793, 12498956],
+        child_tokens: 84536385,
+        models: {
+          "gpt-5.2": 143430440,
+          "claude-sonnet-4.5": 95296962,
+          "gemini-3.1-pro-preview": 76290586,
+          "gpt-5.1-codex": 37532193,
+          "gpt-5-mini": 34673273,
+          "claude-opus-4.5": 22057130,
+          "gemini-2.5-flash": 9135753
+        },
+        model_count: 7,
+        peak: { date: "2026-08-22", tokens: 4087006 },
+        latest: { date: "2026-07-15", time: "02:36", agent: "Claude Code" },
+        daily_tokens: daily,
+        active_dates: Object.keys(daily).sort(),
+        sources: [
+          { id: "codex", name: "Codex", sessions: 593, tokens: 215635906 },
+          { id: "claude_code", name: "Claude Code", sessions: 292, tokens: 108238779 },
+          { id: "gemini_cli", name: "Gemini CLI", sessions: 148, tokens: 53493216 },
+          { id: "antigravity", name: "Antigravity", sessions: 123, tokens: 41048436 }
+        ],
+        cost: { priced_tokens: 418416337, low: { USD: "655.399703445" }, high: { USD: "655.399703445" } }
+      };
+    }
+
+    const UI = {
+      zh: {
+        playgroundTag: "浏览器工坊",
+        dataTitle: "数据来源",
+        resetDemo: "恢复示例",
+        dropHead: "拖入本机生成的 wrapped-2026.json",
+        dropSub: "或点击选择汇总文件（支持 schema 1）",
+        privacyNote: "100% 浏览器本地渲染，文件绝不上传任何服务器。",
+        styleTitle: "海报风格",
+        privacyTitle: "社恐隐私开关",
+        hideCost: "隐藏 API 估价与等级",
+        hideModels: "匿名化全部模型名称",
+        hideSignoff: "隐藏最晚收工时间",
+        roiTitle: "订阅回本计算器（年度花费 ¥）",
+        clear: "清空",
+        downloadBtn: "下载高清 PNG",
+        copyBtn: "复制晒图文案",
+        cliHint: "在本地零依赖生成你的 JSON 报告：",
+        loaded: "已加载本地报告",
+        invalidJson: "需要 Token Rewind schema 1 汇总 JSON",
+        copied: "晒图文案已复制到剪贴板！",
+        downloaded: "已导出高清 PNG！"
+      },
+      en: {
+        playgroundTag: "Browser Studio",
+        dataTitle: "Data Source",
+        resetDemo: "Demo Data",
+        dropHead: "Drop wrapped-2026.json here",
+        dropSub: "or click to browse your local summary JSON",
+        privacyNote: "100% browser-local canvas rendering. Your JSON never leaves this tab.",
+        styleTitle: "Poster Style",
+        privacyTitle: "Privacy & Shy Mode",
+        hideCost: "Hide API cost & level",
+        hideModels: "Anonymize all model names",
+        hideSignoff: "Hide latest sign-off time",
+        roiTitle: "Subscription ROI Meter (Annual Spend $)",
+        clear: "Clear",
+        downloadBtn: "Download PNG",
+        copyBtn: "Copy Caption",
+        cliHint: "Generate your own JSON locally (zero deps):",
+        loaded: "Loaded local report",
+        invalidJson: "Expected a Token Rewind schema 1 JSON file",
+        copied: "Share caption copied!",
+        downloaded: "High-res PNG downloaded!"
+      }
+    };
+
+    const state = {
+      lang: "zh",
+      theme: "pixel-card",
+      report: buildDemoReport(),
+      isDemo: true,
+      hideCost: false,
+      hideModels: false,
+      hideSignoff: false,
+      spent: ""
+    };
+
+    const t = (zh, en) => (state.lang === "en" ? en : zh);
+    const compact = (n) => {
+      if (n == null) return "--";
+      for (const [base, suffix] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]]) {
+        if (n >= base) {
+          const s = n / base;
+          return (s < 10 ? s.toFixed(2) : s.toFixed(1)).replace(/\.0+$/, "").replace(/(\.\d)0$/, "$1") + suffix;
+        }
+      }
+      return String(Math.round(n));
+    };
+
+    function costRange(report, currency) {
+      if (!report.tokens || !report.cost || !report.cost.low) return null;
+      let low = 0, high = 0;
+      for (const [cur, val] of Object.entries(report.cost.low)) {
+        let a = parseFloat(val);
+        let b = parseFloat(report.cost.high[cur] ?? val);
+        if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+        if (cur !== currency) {
+          const factor = currency === "CNY" ? FX_CNY_PER_USD : 1 / FX_CNY_PER_USD;
+          a *= factor; b *= factor;
+        }
+        low += a; high += b;
+      }
+      return [low, high];
+    }
+
+    function formatMoney(v, cur) {
+      const sym = cur === "CNY" ? "¥" : "$";
+      if (v > 0 && v < 0.01) return `<${sym}0.01`;
+      return sym + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function computeAward(report) {
+      const cny = costRange(report, "CNY");
+      let level = null;
+      if (cny) {
+        level = 1;
+        for (let i = 0; i < LEVELS_CNY.length; i++) {
+          if (cny[0] >= LEVELS_CNY[i]) level = i + 1;
+        }
+      }
+      const total = report.tokens || 0;
+      const milestones = [
+        [1e10, "百亿俱乐部", "10B+ Club"],
+        [1e9, "十亿俱乐部", "1B+ Club"],
+        [1e8, "亿级俱乐部", "100M+ Club"],
+        [1e7, "千万俱乐部", "10M+ Club"],
+        [1e6, "百万俱乐部", "1M+ Club"],
+        [1, "初次启程", "First Steps"]
+      ];
+      let milestone = "";
+      for (const [floor, zh, en] of milestones) {
+        if (total >= floor) { milestone = t(zh, en); break; }
+      }
+      const days = Object.values(report.daily_tokens || {}).filter(v => v > 0).length;
+      const hours = report.hourly_tokens || [];
+      const hSum = hours.reduce((a, b) => a + b, 0);
+      let title = t("探索者", "Explorer");
+      let tagline = t("探索 AI 编程的无限可能", "Charting new territory with AI");
+      if (!total) {
+        title = t("记录员", "Archivist");
+        tagline = t("每一次对话都留下了足迹", "Every session leaves a mark");
+      } else if (days >= 7) {
+        const w = report.weekday_tokens || [0,0,0,0,0,0,0];
+        const activeModels = Object.values(report.models || {}).filter(v => v > 0).length;
+        const activeAgents = (report.sources || []).filter(s => (s.sessions || 0) > 0).length;
+        if (hSum && (report.active_days || 0) >= 7 && (report.subagents || 0) >= 10 && (report.child_tokens || 0) / hSum >= 0.35) {
+          title = t("分身大师", "Multitasker"); tagline = t("一人成军，赛博包工头", "One dev, a whole swarm of agents");
+        } else if (hSum && (report.active_days || 0) >= 7 && hours.slice(0, 6).reduce((a, b) => a + b, 0) / hSum >= 0.25) {
+          title = t("夜猫子", "Night Owl"); tagline = t("凌晨四点的终端灯火通明", "Shipping code while the city sleeps");
+        } else if (hSum && (report.active_days || 0) >= 7 && hours.slice(5, 9).reduce((a, b) => a + b, 0) / hSum >= 0.30) {
+          title = t("早起鸟", "Early Bird"); tagline = t("第一缕阳光与第一个 Prompt", "First light, first prompt, first PR");
+        } else if ((w[5] + w[6]) / total >= 0.45) {
+          title = t("周末玩家", "Weekend Hero"); tagline = t("别人在度假，你在 Vibe Coding", "Weekends are for side projects");
+        } else if (activeModels >= 10) {
+          title = t("模型收藏家", "Collector"); tagline = t("前沿模型全都要试一遍", "Connoisseur of every frontier model");
+        } else if (activeAgents >= 3) {
+          title = t("多面手", "All-Rounder"); tagline = t("多款助手丝滑切换，效率拉满", "Multi-agent workflow, zero friction");
+        } else if ((report.usage_streak || report.longest_streak || 0) >= 14) {
+          title = t("连击高手", "Streak Star"); tagline = t("手感火热，连续输出不停歇", "Unstoppable momentum, day after day");
+        } else if (days >= 100) {
+          title = t("长跑选手", "Marathoner"); tagline = t("细水长流，全年在线稳步推进", "Steady cadence across the whole year");
+        }
+      }
+      return { level, milestone, title, tagline };
+    }
+
+    function equivText(tokens) {
+      if (!tokens || tokens <= 0) return "";
+      if (tokens >= 1e8) return state.lang === "en" ? `~${Math.round(tokens / 1.4e6).toLocaleString()}x Harry Potter` : `约 ${Math.round(tokens / 1.2e6).toLocaleString()} 套《三体》全集`;
+      if (tokens >= 1e6) return state.lang === "en" ? `~${Math.round(tokens / 1.3e5).toLocaleString()} full novels` : `约 ${Math.round(tokens / 4e5).toLocaleString()} 本《三体》`;
+      if (tokens >= 1e5) return state.lang === "en" ? `~${Math.round(tokens / 65000).toLocaleString()}x Great Gatsby` : `约 ${Math.round(tokens * 0.65 / 10000).toLocaleString()} 万字小说`;
+      return t(`约 ${Math.max(1, Math.round(tokens / 4000))} 篇技术长文`, `~${Math.max(1, Math.round(tokens / 4000))} tech essays`);
+    }
+
+    function safeModel(name, rank, maxLen = 20) {
+      if (state.hideModels || !KNOWN_MODEL.test(name)) return `${t("模型", "Model")} ${rank}`;
+      const up = name.toUpperCase();
+      return up.length > maxLen ? up.slice(0, maxLen - 3) + "..." : up;
+    }
+
+    function getRoi() {
+      if (state.hideCost) return null;
+      const spent = parseFloat(state.spent);
+      if (!Number.isFinite(spent) || spent <= 0) return null;
+      const cur = state.lang === "en" ? "USD" : "CNY";
+      const range = costRange(state.report, cur);
+      if (!range) return null;
+      const mult = range[0] / spent;
+      const diff = range[0] - spent;
+      return { mult, diff, cur, value: range[0], spent };
+    }
+
+    function drawPixelCat(ctx, cx, cy, scale, crowned) {
+      const cat = [
+        "..oo........oo..",
+        ".oOOo......oOOo.",
+        ".oOpo......opOo.",
+        ".oOOooooooooOOo.",
+        ".oOOOdOOOOdOOOo.",
+        "oOOOdOOOOOOdOOOo",
+        "oOOwwOOOOOOwwOOo",
+        "oOOwbOOppOOwbOOo",
+        "oOOOOOOkkOOOOOOo",
+        "oOOdOOOOOOOOdOOo",
+        ".oOOOOOOOOOOOOo.",
+        "..oOOdOOOOdOOo..",
+        "..oOOOOOOOOOOo..",
+        "...oooooooooo..."
+      ];
+      const pal = { o: "#4A251B", O: "#F49A3E", d: "#C96824", p: "#FF868F", w: "#FFF3D8", b: "#161D3E", k: "#5D2E20" };
+      const ox = Math.round(cx - (cat[0].length * scale) / 2);
+      const oy = Math.round(cy - (cat.length * scale) / 2);
+      cat.forEach((row, j) => {
+        for (let i = 0; i < row.length; i++) {
+          const c = pal[row[i]];
+          if (c) { ctx.fillStyle = c; ctx.fillRect(ox + i * scale, oy + j * scale, scale, scale); }
+        }
+      });
+      if (crowned) {
+        const crown = ["y...y...y", "yy.yyy.yy", "yyyyyyyyy", "yryyyyryy", "ooooooooo"];
+        const cpal = { y: "#FFCF68", r: "#FF868F", o: "#BB693A" };
+        const cs = Math.max(2, scale - 1);
+        const cox = Math.round(cx - (9 * cs) / 2);
+        const coy = oy - 5 * cs + 2;
+        crown.forEach((row, j) => {
+          for (let i = 0; i < row.length; i++) {
+            const c = cpal[row[i]];
+            if (c) { ctx.fillStyle = c; ctx.fillRect(cox + i * cs, coy + j * cs, cs, cs); }
+          }
+        });
+      }
+    }
+
+    function drawHeatmap(ctx, report, x, y, width, cellH, palette, peakColor, emptyColor) {
+      const year = report.year;
+      const first = new Date(Date.UTC(year, 0, 1));
+      const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+      const count = isLeap ? 366 : 365;
+      const firstWd = (first.getUTCDay() + 6) % 7;
+      const cols = Math.floor((count - 1 + firstWd) / 7) + 1;
+      const days = report.tokens ? (report.daily_tokens || {}) : Object.fromEntries((report.active_dates || []).map(d => [d, 1]));
+      const ranked = Object.values(days).filter(v => v > 0).sort((a, b) => a - b);
+      const peak = report.peak && report.tokens ? report.peak.date : null;
+      const stepX = width / cols;
+      for (let i = 0; i < count; i++) {
+        const d = new Date(first.getTime() + i * 86400000);
+        const iso = d.toISOString().slice(0, 10);
+        const week = Math.floor((i + firstWd) / 7);
+        const row = (i + firstWd) % 7;
+        const val = days[iso] || 0;
+        let color = emptyColor;
+        if (iso === peak) color = peakColor;
+        else if (val > 0) {
+          const idx = ranked.length <= 1 ? 3 : Math.min(3, Math.floor((4 * ranked.findIndex(v => v >= val)) / ranked.length));
+          color = palette[idx];
+        }
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x + week * stepX), y + row * (cellH + 3), Math.max(4, Math.floor(stepX - 2)), cellH);
+      }
+    }
+
+    function renderPixelCard(ctx, report, badge, roi) {
+      const W = 1280, H = 720;
+      ctx.canvas.width = W; ctx.canvas.height = H;
+      const font = '700 20px ui-monospace, "PingFang SC", "Microsoft YaHei", monospace';
+      ctx.fillStyle = "#0A0E25"; ctx.fillRect(0, 0, W, H);
+      // Top bar
+      ctx.fillStyle = "#1B2147"; ctx.fillRect(0, 0, W, 44);
+      ctx.fillStyle = "#3C4678"; ctx.fillRect(0, 42, W, 3);
+      [["#FF868F", 38], ["#FFCF68", 68], ["#5DF8CD", 98]].forEach(([c, x]) => { ctx.fillStyle = c; ctx.fillRect(x - 7, 15, 14, 14); });
+      ctx.fillStyle = "#B7BDE8"; ctx.font = '600 18px ui-monospace, monospace'; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(`~/token-rewind --year ${report.year}`, 130, 22);
+      ctx.textAlign = "right"; ctx.fillStyle = "#FFCF68";
+      if (badge.milestone) ctx.fillText(badge.milestone, 1200, 22);
+      ctx.fillStyle = "#5DF8CD"; ctx.fillText(">_", 1246, 22);
+
+      const panel = (x, y, w, h, edge = "#34406A", fill = "#161D3E") => {
+        ctx.fillStyle = edge; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = fill; ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+      };
+
+      // Avatar + Title
+      panel(36, 60, 96, 96, "#514580", "#1C1B40");
+      const crowned = !state.hideCost && badge.level && badge.level >= 8;
+      drawPixelCat(ctx, 84, crowned ? 114 : 108, 4, crowned);
+
+      ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8";
+      ctx.font = '800 40px ui-monospace, "PingFang SC", "Microsoft YaHei", monospace';
+      ctx.fillText(t(`${report.year} AI 编程年报`, `${report.year} AI REWIND`), 152, 88);
+
+      let bx = 152;
+      if (!state.hideCost && badge.level) {
+        const lv = `Lv.${badge.level}`;
+        ctx.font = '800 22px ui-monospace, monospace';
+        const lw = ctx.measureText(lv).width + 22;
+        ctx.fillStyle = "#B8A0FF"; ctx.fillRect(bx, 118, lw, 32);
+        ctx.fillStyle = "#0A0E25"; ctx.textAlign = "center"; ctx.fillText(lv, bx + lw / 2, 134);
+        bx += lw + 12;
+      }
+      ctx.textAlign = "left"; ctx.fillStyle = "#FFCF68";
+      ctx.font = '700 24px ui-monospace, "PingFang SC", "Microsoft YaHei", monospace';
+      ctx.fillText(badge.title, bx, 134);
+      bx += ctx.measureText(badge.title).width + 14;
+      ctx.fillStyle = "#B7BDE8"; ctx.font = '500 18px ui-monospace, "PingFang SC", "Microsoft YaHei", monospace';
+      ctx.fillText(`|  ${badge.tagline}`, bx, 134);
+
+      // Cost / ROI tile
+      panel(946, 60, 298, 96, "#685034", "#241E30");
+      ctx.textAlign = "center"; ctx.fillStyle = "#B7BDE8"; ctx.font = '600 16px ui-monospace, "PingFang SC", monospace';
+      const cur = state.lang === "en" ? "USD" : "CNY";
+      const costR = costRange(report, cur);
+      if (state.hideCost) {
+        ctx.fillText(t("隐私模式", "PRIVACY MODE"), 1095, 86);
+        ctx.fillStyle = "#8795CD"; ctx.font = '700 26px ui-monospace, monospace';
+        ctx.fillText("••••••", 1095, 124);
+      } else if (roi) {
+        ctx.fillText(t(`API 估价 · 回本 ${roi.mult.toFixed(1)}×`, `API EST. · ${roi.mult.toFixed(1)}× ROI`), 1095, 84);
+        ctx.fillStyle = "#5DF8CD"; ctx.font = '800 32px ui-monospace, monospace';
+        ctx.fillText(formatMoney(costR[0], cur), 1095, 124);
+      } else {
+        ctx.fillText(t("API 等值估价", "EST. API COST"), 1095, 84);
+        ctx.fillStyle = "#FFCF68"; ctx.font = '800 32px ui-monospace, monospace';
+        ctx.fillText(costR ? formatMoney(costR[0], cur) : t("暂无估价", "N/A"), 1095, 124);
+      }
+
+      // Left Panel 1: Total tokens
+      panel(36, 172, 540, 186);
+      ctx.textAlign = "left"; ctx.fillStyle = "#B7BDE8"; ctx.font = '700 17px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("累计 TOKENS", "TOTAL TOKENS"), 60, 198);
+      ctx.textAlign = "right"; ctx.fillStyle = "#5DF8CD"; ctx.font = '600 16px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(equivText(report.tokens), 554, 198);
+
+      ctx.textAlign = "center";
+      ctx.font = '900 54px ui-monospace, monospace';
+      const totalStr = (report.tokens ?? report.sessions ?? 0).toLocaleString();
+      ctx.fillStyle = "#167C75"; ctx.fillText(totalStr, 306, 254);
+      ctx.fillStyle = "#5DF8CD"; ctx.fillText(totalStr, 306, 248);
+
+      ctx.fillStyle = "#34406A"; ctx.fillRect(58, 286, 496, 2);
+      const ratio = report.cached_read != null && report.cache_coverage > 0 ? Math.round((report.cached_read / report.cache_coverage) * 100) + "%" : String(report.subagents || 0);
+      const kpis = [
+        [(report.sessions || 0).toLocaleString(), t("主会话", "Sessions")],
+        [String(report.active_days || 0), t("活跃天数", "Days")],
+        [String(report.usage_streak || report.longest_streak || 0), t("最长连击", "Streak")],
+        [ratio, report.cached_read != null ? t("缓存命中", "Cache hit") : t("子会话", "Subagents")]
+      ];
+      kpis.forEach(([v, k], i) => {
+        const cx = 104 + i * 134;
+        if (i) { ctx.fillStyle = "#34406A"; ctx.fillRect(cx - 67, 298, 2, 46); }
+        ctx.fillStyle = "#FFF3D8"; ctx.font = '800 22px ui-monospace, monospace'; ctx.fillText(v, cx, 312);
+        ctx.fillStyle = "#B7BDE8"; ctx.font = '500 15px ui-monospace, "PingFang SC", monospace'; ctx.fillText(k, cx, 338);
+      });
+
+      // Left Panel 2: Agents + Models + Records
+      panel(36, 374, 540, 294);
+      const sources = (report.sources || []).filter(s => (s.sessions || 0) > 0);
+      const sDenom = report.sessions || 1;
+      const groups = sources.slice(0, 3).map(s => [s.name, s.sessions]);
+      if (sources.length > 3) groups[2] = [t("其他", "Others"), sources.slice(2).reduce((a, s) => a + s.sessions, 0)];
+      const colors = ["#5DF8CD", "#B8A0FF", "#FFCF68"];
+      ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8"; ctx.font = '700 18px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("♥ 常用助手", "♥ Agents"), 58, 400);
+      let rx = 554;
+      ctx.textAlign = "right"; ctx.font = '700 16px ui-monospace, "PingFang SC", monospace';
+      for (let i = groups.length - 1; i >= 0; i--) {
+        const lbl = `${groups[i][0].split(" ")[0]} ${Math.round((groups[i][1] / sDenom) * 100)}%`;
+        ctx.fillStyle = colors[i]; ctx.fillText(lbl, rx, 400);
+        rx -= ctx.measureText(lbl).width + 14;
+      }
+      let start = 0, acc = 0;
+      groups.forEach(([, n], i) => {
+        acc += n;
+        const end = Math.round((36 * acc) / sDenom);
+        ctx.fillStyle = colors[i];
+        for (let j = start; j < end; j++) ctx.fillRect(58 + j * 14, 418, 11, 10);
+        start = end;
+      });
+
+      ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8"; ctx.font = '700 18px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("▣ 模型 TOP 3", "▣ Top models"), 58, 458);
+      ctx.textAlign = "right"; ctx.fillStyle = "#B7BDE8"; ctx.font = '600 15px ui-monospace, monospace';
+      ctx.fillText("TOKENS", 554, 458);
+
+      const models = Object.entries(report.models || {}).filter(([, n]) => n > 0).slice(0, 3);
+      const mColors = ["#FFCF68", "#5DF8CD", "#B8A0FF"];
+      models.forEach(([name, count], i) => {
+        const y = 496 + i * 34;
+        ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8"; ctx.font = '600 17px ui-monospace, monospace';
+        ctx.fillText(safeModel(name, i + 1, 20), 58, y);
+        const filled = Math.max(1, Math.round((10 * count) / models[0][1]));
+        for (let j = 0; j < 10; j++) {
+          ctx.fillStyle = j < filled ? mColors[i] : "#34406A";
+          ctx.fillRect(322 + j * 14, y - 6, 11, 12);
+        }
+        ctx.textAlign = "right"; ctx.fillStyle = mColors[i]; ctx.font = '700 17px ui-monospace, monospace';
+        ctx.fillText(compact(count), 554, y);
+      });
+
+      ctx.fillStyle = "#34406A"; ctx.fillRect(58, 594, 496, 2);
+      ctx.textAlign = "left"; ctx.fillStyle = "#B7BDE8"; ctx.font = '600 15px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("⚡ 单日峰值", "⚡ Daily peak"), 62, 618);
+      ctx.fillStyle = "#FFCF68"; ctx.font = '700 18px ui-monospace, monospace';
+      ctx.fillText(report.peak ? `${compact(report.peak.tokens)} (${report.peak.date.slice(5)})` : "--", 62, 644);
+      ctx.fillStyle = "#34406A"; ctx.fillRect(314, 608, 2, 46);
+      ctx.fillStyle = "#B7BDE8"; ctx.font = '600 15px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("☾ 最晚收工", "☾ Latest sign-off"), 334, 618);
+      ctx.fillStyle = "#B8A0FF"; ctx.font = '700 18px ui-monospace, monospace';
+      ctx.fillText(state.hideSignoff ? t("已隐藏", "Hidden") : (report.latest ? `${report.latest.time} (${report.latest.date.slice(5)})` : "--"), 334, 644);
+
+      // Right Panel 1: Heatmap
+      panel(596, 172, 648, 214);
+      ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8"; ctx.font = '700 18px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("全年热力图", "YEARLY HEATMAP"), 620, 198);
+      ctx.textAlign = "right"; ctx.fillStyle = "#FFCF68"; ctx.font = '600 15px ui-monospace, "PingFang SC", monospace';
+      if (report.peak) ctx.fillText(t(`金格 = 峰值 ${report.peak.date.slice(5)}`, `GOLD = PEAK ${report.peak.date.slice(5)}`), 1220, 198);
+      drawHeatmap(ctx, report, 620, 244, 600, 14, ["#20516A", "#197F84", "#29B59D", "#5DF8CD"], "#FFCF68", "#1D264A");
+
+      // Right Panel 2: Hourly & Weekday
+      panel(596, 402, 648, 266);
+      const drawBars = (vals, title, peakLbl, x, w, bottom, h, weekly) => {
+        ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8"; ctx.font = '700 18px ui-monospace, "PingFang SC", monospace';
+        ctx.fillText(title, x, bottom - h - 42);
+        ctx.textAlign = "right"; ctx.fillStyle = "#FFCF68"; ctx.font = '600 16px ui-monospace, "PingFang SC", monospace';
+        ctx.fillText(peakLbl, x + w, bottom - h - 42);
+        const mx = Math.max(...vals, 1);
+        const step = w / vals.length;
+        vals.forEach((v, i) => {
+          const accent = weekly ? i >= 5 : (i < 6 || i >= 18);
+          const color = v === mx ? "#FFCF68" : accent ? "#B8A0FF" : "#5DF8CD";
+          const filled = v ? Math.max(1, Math.round((v / mx) * 8)) : 0;
+          for (let j = 0; j < 8; j++) {
+            const dy = Math.round(((j + 1) * h) / 8);
+            const sh = Math.max(4, dy - Math.round((j * h) / 8) - 2);
+            ctx.fillStyle = j < filled ? color : "#1B2444";
+            ctx.fillRect(Math.round(x + i * step), bottom - dy, Math.max(4, Math.floor(step - 4)), sh);
+          }
+        });
+        ctx.fillStyle = "#B7BDE8"; ctx.font = '600 15px ui-monospace, "PingFang SC", monospace'; ctx.textAlign = "center";
+        if (weekly) {
+          const lbls = state.lang === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["一", "二", "三", "四", "五", "六", "日"];
+          lbls.forEach((l, i) => ctx.fillText(l, x + (i + 0.5) * step, bottom + 22));
+        } else {
+          [0, 6, 12, 18, 24].forEach(hr => ctx.fillText(String(hr).padStart(2, "0"), x + (hr / 24) * w, bottom + 22));
+        }
+      };
+      const hrs = report.hourly_tokens || [];
+      if (hrs.length) {
+        const ph = hrs.indexOf(Math.max(...hrs));
+        drawBars(hrs, t("分时用量", "By hour"), `${t("高峰", "Peak")} ${String(ph).padStart(2, "0")}:00`, 620, 296, 620, 136, false);
+      }
+      const wds = report.weekday_tokens || [];
+      if (wds.length) {
+        const pd = wds.indexOf(Math.max(...wds));
+        const wdNames = state.lang === "en" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+        drawBars(wds, t("一周用量", "By weekday"), state.lang === "en" ? `Peak ${wdNames[pd]}` : `${wdNames[pd]}最多`, 946, 274, 620, 136, true);
+      }
+
+      // Footer
+      ctx.textAlign = "left"; ctx.fillStyle = "#B7BDE8"; ctx.font = '600 16px ui-monospace, monospace';
+      ctx.fillText("github.com/toszyrt/token-rewind", 40, 694);
+      ctx.textAlign = "right"; ctx.fillStyle = "#8795CD";
+      ctx.fillText(t("纯本地渲染 · 零数据上传", "100% local · Zero uploads"), 1240, 694);
+    }
+
+    function renderReceipt(ctx, report, badge, roi) {
+      const W = 1080, H = 1920;
+      ctx.canvas.width = W; ctx.canvas.height = H;
+      ctx.fillStyle = "#111626"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#1C243D";
+      for (let y = 24; y < H; y += 36) for (let x = 24; x < W; x += 36) ctx.fillRect(x, y, 4, 4);
+
+      const left = 76, top = 68, pw = 928, ph = 1784;
+      ctx.fillStyle = "#080B14"; ctx.fillRect(left + 14, top + 14, pw, ph);
+      ctx.fillStyle = "#FFF9EC"; ctx.fillRect(left, top, pw, ph);
+      const tooth = 29;
+      for (let i = 0; i < Math.floor(pw / tooth); i++) {
+        const tx = left + i * tooth;
+        ctx.beginPath(); ctx.moveTo(tx, top); ctx.lineTo(tx + tooth / 2, top - 14); ctx.lineTo(tx + tooth, top); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(tx, top + ph); ctx.lineTo(tx + tooth / 2, top + ph + 14); ctx.lineTo(tx + tooth, top + ph); ctx.fill();
+      }
+      const dashed = (y, dbl = false) => {
+        ctx.fillStyle = "#C4BBA6";
+        for (let x = 118; x < 962; x += 22) { ctx.fillRect(x, y, 12, 3); if (dbl) ctx.fillRect(x, y + 7, 12, 3); }
+      };
+
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#16222B";
+      ctx.font = '900 54px ui-monospace, monospace';
+      ctx.fillText("TOKEN REWIND", 540, 134);
+      ctx.fillStyle = "#556270"; ctx.font = '600 20px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("AI 编程年度账单 · OFFICIAL RECEIPT", "AI CODING RECEIPT · YEAR IN REVIEW"), 540, 184);
+      dashed(214, true);
+
+      ctx.textAlign = "left"; ctx.fillStyle = "#16222B"; ctx.font = '700 28px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t(`年度  ${report.year}`, `YEAR  ${report.year}`), 118, 258);
+      ctx.fillStyle = "#556270"; ctx.font = '500 20px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(`${t("统计范围", "PERIOD")}  ${(report.first_date || "--").slice(5)} - ${(report.last_date || "--").slice(5)}`, 118, 296);
+
+      // Stamp
+      const stampText = !state.hideCost && badge.level ? `Lv.${badge.level} ${badge.title}` : badge.title;
+      ctx.strokeStyle = "#D94522"; ctx.lineWidth = 4; ctx.strokeRect(590, 234, 370, 78);
+      ctx.textAlign = "center"; ctx.fillStyle = "#D94522"; ctx.font = '800 28px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(stampText, 775, 260);
+      ctx.fillStyle = "#556270"; ctx.font = '600 18px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(badge.milestone, 775, 294);
+      dashed(332);
+
+      ctx.fillStyle = "#556270"; ctx.font = '700 22px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("*** 年度消耗 TOKENS 总计 ***", "*** TOTAL TOKENS CONSUMED ***"), 540, 368);
+      ctx.font = '900 84px ui-monospace, monospace';
+      const totalStr = (report.tokens || 0).toLocaleString();
+      ctx.fillStyle = "#DFD5BE"; ctx.fillText(totalStr, 540, 444);
+      ctx.fillStyle = "#16222B"; ctx.fillText(totalStr, 540, 436);
+
+      const eq = equivText(report.tokens);
+      if (eq) {
+        ctx.fillStyle = "#F3EAD6"; ctx.fillRect(144, 492, 792, 44);
+        ctx.fillStyle = "#0F8A73"; ctx.font = '700 24px ui-monospace, "PingFang SC", monospace';
+        ctx.fillText(eq, 540, 514);
+      }
+      dashed(558);
+
+      // Models
+      ctx.textAlign = "left"; ctx.fillStyle = "#556270"; ctx.font = '700 22px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("模型清单 / ITEM", "MODEL / ITEM"), 118, 590);
+      ctx.textAlign = "right"; ctx.fillText(t("占比", "SHARE"), 730, 590); ctx.fillText("TOKENS", 962, 590);
+      ctx.fillStyle = "#16222B"; ctx.fillRect(118, 612, 844, 3);
+      const models = Object.entries(report.models || {}).filter(([, n]) => n > 0);
+      models.slice(0, 5).forEach(([name, count], i) => {
+        const y = 648 + i * 48;
+        ctx.textAlign = "left"; ctx.fillStyle = "#16222B"; ctx.font = (i === 0 ? "800" : "600") + ' 23px ui-monospace, monospace';
+        ctx.fillText(`${String(i + 1).padStart(2, "0")}  ${safeModel(name, i + 1, 24)}`, 118, y);
+        ctx.textAlign = "right"; ctx.fillStyle = "#556270"; ctx.font = '600 22px ui-monospace, monospace';
+        ctx.fillText(`${Math.round((count / (report.tokens || 1)) * 100)}%`, 730, y);
+        ctx.fillStyle = i === 0 ? "#D94522" : "#16222B"; ctx.font = '800 23px ui-monospace, monospace';
+        ctx.fillText(compact(count), 962, y);
+      });
+      dashed(918);
+
+      // Summary rows
+      const ratio = report.cached_read != null && report.cache_coverage > 0 ? `${((report.cached_read / report.cache_coverage) * 100).toFixed(1)}% (${compact(report.cached_read)})` : "--";
+      const rows = [
+        [t("缓存命中率 / CACHE HIT", "PROMPT CACHE HIT"), ratio, "#0F8A73"],
+        [t("常用助手", "AGENTS"), (report.sources || []).slice(0, 3).map(s => `${s.name} ${Math.round((s.sessions / (report.sessions || 1)) * 100)}%`).join(" · "), "#16222B"],
+        [t("会话规模", "ACTIVITY"), t(`${report.sessions} 主会话 · ${report.subagents} 子会话 · ${report.model_count} 模型`, `${report.sessions} sessions · ${report.subagents} subagents · ${report.model_count} models`), "#16222B"]
+      ];
+      rows.forEach(([l, r, c], i) => {
+        const y = 958 + i * 44;
+        ctx.textAlign = "left"; ctx.fillStyle = "#556270"; ctx.font = '600 21px ui-monospace, "PingFang SC", monospace'; ctx.fillText(l, 118, y);
+        ctx.textAlign = "right"; ctx.fillStyle = c; ctx.font = '700 21px ui-monospace, "PingFang SC", monospace'; ctx.fillText(r, 962, y);
+      });
+
+      // Grand total box
+      ctx.fillStyle = "#16222B"; ctx.fillRect(118, 1084, 844, 124);
+      ctx.fillStyle = "#F3EAD6"; ctx.fillRect(122, 1088, 836, 116);
+      const cur = state.lang === "en" ? "USD" : "CNY";
+      const costR = costRange(report, cur);
+      ctx.textAlign = "left"; ctx.fillStyle = "#16222B"; ctx.font = '800 26px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("API 等值合计", "EST. API TOTAL"), 146, 1128);
+      ctx.fillStyle = roi ? "#0F8A73" : "#556270"; ctx.font = '600 18px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(
+        roi
+          ? t(`订阅回本率 ${roi.mult.toFixed(1)}×（净值 ${roi.diff >= 0 ? "+" : ""}${formatMoney(roi.diff, cur)}）`, `Subscription ROI ${roi.mult.toFixed(1)}× (${roi.diff >= 0 ? "+" : ""}${formatMoney(roi.diff, cur)})`)
+          : t("按公开 API 档位估算 · 非真实账单", "Catalog API equivalent · Not a bill"),
+        146,
+        1168
+      );
+      ctx.textAlign = "right"; ctx.fillStyle = "#D94522"; ctx.font = '900 44px ui-monospace, monospace';
+      ctx.fillText(state.hideCost ? "••••••" : (costR ? formatMoney(costR[0], cur) : "N/A"), 934, 1146);
+      dashed(1236);
+
+      // 4-column vitals
+      const vitals = [
+        [t("活跃天数", "DAYS"), String(report.active_days || 0)],
+        [t("最长连击", "STREAK"), `${report.usage_streak || report.longest_streak || 0}${t("天", "d")}`],
+        [t("单日峰值", "PEAK"), report.peak ? compact(report.peak.tokens) : "--"],
+        [t("最晚收工", "LATEST"), state.hideSignoff ? "--:--" : (report.latest ? report.latest.time : "--:--")]
+      ];
+      ctx.textAlign = "center";
+      vitals.forEach(([l, v], i) => {
+        const cx = 224 + i * 211;
+        if (i) { ctx.fillStyle = "#C4BBA6"; ctx.fillRect(cx - 106, 1266, 3, 84); }
+        ctx.fillStyle = "#556270"; ctx.font = '600 18px ui-monospace, "PingFang SC", monospace'; ctx.fillText(l, cx, 1282);
+        ctx.fillStyle = i === 2 ? "#D94522" : "#16222B"; ctx.font = '900 34px ui-monospace, monospace'; ctx.fillText(v, cx, 1326);
+      });
+
+      ctx.textAlign = "left"; ctx.fillStyle = "#556270"; ctx.font = '700 18px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("全年热力图", "YEARLY HEATMAP"), 118, 1388);
+      drawHeatmap(ctx, report, 118, 1412, 844, 12, ["#DCE3DC", "#9BBAB1", "#4A8F81", "#16222B"], "#D94522", "#EAE1CD");
+      dashed(1548);
+
+      ctx.textAlign = "center"; ctx.fillStyle = "#16222B"; ctx.font = '700 24px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(`"${badge.tagline}"`, 540, 1588);
+      // Barcode
+      let h = 2166136261;
+      const seed = `${report.year}:${report.tokens}:${report.sessions}`;
+      for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+      ctx.fillStyle = "#16222B";
+      const bx0 = 230;
+      for (let i = 0; i < 124; i++) {
+        h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+        const guard = i < 3 || i > 120 || (i >= 59 && i <= 63);
+        if (guard ? (i % 2 === 0) : (h & 1)) ctx.fillRect(bx0 + i * 5, 1626, 5, guard ? 108 : 96);
+      }
+      ctx.fillStyle = "#556270"; ctx.font = '600 18px ui-monospace, monospace';
+      ctx.fillText(`TR-${report.year}-${report.tokens || 0}`, 540, 1760);
+      ctx.fillStyle = "#8C8574";
+      ctx.fillText("github.com/toszyrt/token-rewind  |  $ exit 0", 540, 1804);
+    }
+
+    function renderShellPixel(ctx, report, badge, roi) {
+      const W = 1080, H = 1920;
+      ctx.canvas.width = W; ctx.canvas.height = H;
+      ctx.fillStyle = "#0A0E25"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#1B2147"; ctx.fillRect(0, 0, W, 52);
+      ctx.fillStyle = "#3C4678"; ctx.fillRect(0, 50, W, 4);
+      [["#FF868F", 54], ["#FFCF68", 94], ["#5DF8CD", 134]].forEach(([c, x]) => { ctx.fillStyle = c; ctx.fillRect(x - 9, 17, 18, 18); });
+      ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#B7BDE8"; ctx.font = '600 24px ui-monospace, monospace';
+      ctx.fillText("~/token-rewind", 176, 26);
+      ctx.textAlign = "right"; ctx.fillStyle = "#FFCF68"; if (badge.milestone) ctx.fillText(badge.milestone, 956, 26);
+      ctx.fillStyle = "#5DF8CD"; ctx.fillText(">_", 1024, 26);
+
+      // Night sky illustration banner (procedural pixel city + CRT + cat)
+      const grad = ctx.createLinearGradient(0, 166, 0, 526);
+      grad.addColorStop(0, "#121542"); grad.addColorStop(0.65, "#332766"); grad.addColorStop(1, "#6C3D70");
+      ctx.fillStyle = grad; ctx.fillRect(0, 166, W, 360);
+      // Stars & crescent moon
+      ctx.fillStyle = "#FFF3D8";
+      [[110,200],[240,188],[380,220],[520,196],[690,210],[830,192],[940,224],[1010,185],[460,248],[760,242]].forEach(([sx, sy]) => ctx.fillRect(sx, sy, 6, 6));
+      ctx.fillStyle = "#FFCF68"; ctx.beginPath(); ctx.arc(140, 240, 38, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1C1A4D"; ctx.beginPath(); ctx.arc(158, 232, 34, 0, Math.PI * 2); ctx.fill();
+      // City skyline
+      ctx.fillStyle = "#181C44";
+      [[0,380,90],[90,340,70],[160,400,80],[720,350,90],[810,300,70],[880,360,100],[980,320,100]].forEach(([bx, by, bw]) => ctx.fillRect(bx, by, bw, 526 - by));
+      // Desk + CRT + Orange pixel cat
+      ctx.fillStyle = "#2A1F3D"; ctx.fillRect(0, 474, W, 52);
+      ctx.fillStyle = "#D8C8B8"; ctx.fillRect(320, 290, 270, 186);
+      ctx.fillStyle = "#103A3E"; ctx.fillRect(344, 314, 222, 134);
+      ctx.fillStyle = "#5DF8CD"; ctx.font = '900 54px ui-monospace, monospace'; ctx.textAlign = "left";
+      ctx.fillText(">_", 380, 382);
+      const crowned = !state.hideCost && badge.level && badge.level >= 8;
+      drawPixelCat(ctx, 730, 404, 11, crowned);
+
+      // Header text
+      ctx.textAlign = "center"; ctx.fillStyle = "#FFCF68"; ctx.font = '900 66px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t(`${report.year} AI 编程年报`, `${report.year} AI REWIND`), 540, 112);
+
+      const tile = (x, y, w, h, edge, fill) => { ctx.fillStyle = edge; ctx.fillRect(x, y, w, h); ctx.fillStyle = fill; ctx.fillRect(x + 4, y + 4, w - 8, h - 8); };
+      tile(52, 548, 468, 128, "#514580", "#1C1B40");
+      tile(542, 548, 486, 128, "#685034", "#241E30");
+      ctx.fillStyle = "#B7BDE8"; ctx.font = '700 22px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("🏆 年度称号", "🏆 Yearly title"), 286, 580);
+      const cur = state.lang === "en" ? "USD" : "CNY";
+      const costR = costRange(report, cur);
+      ctx.fillText(roi ? t(`🪙 API 估价 · ${roi.mult.toFixed(1)}×回本`, `🪙 API EST. · ${roi.mult.toFixed(1)}× ROI`) : t("🪙 API 估价", "🪙 Est. API cost"), 785, 580);
+      ctx.fillStyle = "#FFF3D8"; ctx.font = '800 36px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(!state.hideCost && badge.level ? `Lv.${badge.level} ${badge.title}` : badge.title, 286, 632);
+      ctx.fillStyle = roi ? "#5DF8CD" : "#FFCF68"; ctx.font = '900 42px ui-monospace, monospace';
+      ctx.fillText(state.hideCost ? "••••••" : (costR ? formatMoney(costR[0], cur) : t("暂无估价", "N/A")), 785, 632);
+
+      // Total tokens
+      ctx.fillStyle = "#B7BDE8"; ctx.font = '700 24px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("+ 累计 TOKENS +", "+ TOTAL TOKENS +"), 540, 718);
+      ctx.font = '900 92px ui-monospace, monospace';
+      const totalStr = (report.tokens || 0).toLocaleString();
+      ctx.fillStyle = "#167C75"; ctx.fillText(totalStr, 540, 792);
+      ctx.fillStyle = "#5DF8CD"; ctx.fillText(totalStr, 540, 784);
+
+      const stats = [
+        [String(report.sessions || 0), t("主会话", "Sessions")],
+        [String(report.subagents || 0), t("子会话", "Subagents")],
+        [String(report.model_count || 0), t("模型数", "Models")],
+        [String(report.active_days || 0), t("活跃天数", "Days")],
+        [String(report.usage_streak || report.longest_streak || 0), t("连续天数", "Streak")]
+      ];
+      stats.forEach(([v, k], i) => {
+        const cx = 150 + i * 195;
+        if (i) { ctx.fillStyle = "#34406A"; ctx.fillRect(cx - 98, 848, 4, 86); }
+        ctx.fillStyle = "#FFF3D8"; ctx.font = '900 44px ui-monospace, monospace'; ctx.fillText(v, cx, 874);
+        ctx.fillStyle = "#B7BDE8"; ctx.font = '600 22px ui-monospace, "PingFang SC", monospace'; ctx.fillText(k, cx, 922);
+      });
+
+      // Models panel
+      tile(52, 964, 976, 270, "#34406A", "#161D3E");
+      ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8"; ctx.font = '700 26px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("▣ 模型用量 TOP 3", "▣ Top models"), 86, 1018);
+      ctx.textAlign = "right"; ctx.fillStyle = "#B7BDE8"; ctx.fillText("TOKENS", 994, 1018);
+      const models = Object.entries(report.models || {}).filter(([, n]) => n > 0).slice(0, 3);
+      const mc = ["#FFCF68", "#5DF8CD", "#B8A0FF"];
+      models.forEach(([name, count], i) => {
+        const y = 1076 + i * 52;
+        ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8"; ctx.font = '600 24px ui-monospace, monospace';
+        ctx.fillText(safeModel(name, i + 1, 22), 86, y);
+        const filled = Math.max(1, Math.round((16 * count) / models[0][1]));
+        for (let j = 0; j < 16; j++) { ctx.fillStyle = j < filled ? mc[i] : "#34406A"; ctx.fillRect(528 + j * 18, y - 9, 14, 18); }
+        ctx.textAlign = "right"; ctx.fillStyle = mc[i]; ctx.font = '800 24px ui-monospace, monospace';
+        ctx.fillText(compact(count), 994, y);
+      });
+
+      // Peak & Latest
+      ctx.textAlign = "center"; ctx.fillStyle = "#FFF3D8"; ctx.font = '700 26px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("⚡ 单日峰值", "⚡ Daily peak"), 296, 1286);
+      ctx.fillStyle = "#FFCF68"; ctx.font = '900 58px ui-monospace, monospace';
+      ctx.fillText(report.peak ? compact(report.peak.tokens) : "--", 296, 1348);
+      ctx.fillStyle = "#34406A"; ctx.fillRect(538, 1264, 4, 124);
+      ctx.fillStyle = "#FFF3D8"; ctx.font = '700 26px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(t("☾ 最晚收工", "☾ Latest sign-off"), 785, 1286);
+      ctx.fillStyle = "#B8A0FF"; ctx.font = '900 58px ui-monospace, monospace';
+      ctx.fillText(state.hideSignoff ? "--:--" : (report.latest ? report.latest.time : "--:--"), 785, 1348);
+
+      // Heatmap
+      drawHeatmap(ctx, report, 62, 1434, 956, 15, ["#20516A", "#197F84", "#29B59D", "#5DF8CD"], "#FFCF68", "#1D264A");
+
+      // Footer
+      ctx.fillStyle = "#B7BDE8"; ctx.font = '600 24px ui-monospace, "PingFang SC", monospace';
+      ctx.fillText(`"${badge.tagline}"  ·  ${equivText(report.tokens)}`, 540, 1690);
+      ctx.fillStyle = "#8795CD"; ctx.font = '600 22px ui-monospace, monospace';
+      ctx.fillText("github.com/toszyrt/token-rewind", 540, 1848);
+    }
+
+    function updatePresets() {
+      const box = document.getElementById("roi-presets");
+      const presets = state.lang === "en"
+        ? [["$240 ($20/mo)", 240], ["$1,200 ($100/mo)", 1200], ["$2,400 ($200/mo)", 2400]]
+        : [["¥1,600 ($20/月)", 1600], ["¥8,000 ($100/月)", 8000], ["¥16,000 ($200/月)", 16000]];
+      box.innerHTML = "";
+      presets.forEach(([label, val]) => {
+        const b = document.createElement("button");
+        b.className = "preset";
+        b.textContent = label;
+        b.onclick = () => { document.getElementById("roi-spent").value = val; state.spent = String(val); draw(); };
+        box.appendChild(b);
+      });
+    }
+
+    function applyI18n() {
+      const dict = UI[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("lang-zh").classList.toggle("active", state.lang === "zh");
+      document.getElementById("lang-en").classList.toggle("active", state.lang === "en");
+      document.getElementById("roi-spent").placeholder = state.lang === "en" ? "e.g. 240" : "例如 1600";
+      updatePresets();
+    }
+
+    function draw() {
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const badge = computeAward(state.report);
+      const roi = getRoi();
+      const roiBox = document.getElementById("roi-output");
+      if (roi) {
+        roiBox.style.display = "block";
+        roiBox.textContent = t(
+          `回本率 ${roi.mult.toFixed(2)}× · API 等值 ${formatMoney(roi.value, roi.cur)}（${roi.diff >= 0 ? "净赚" : "差额"} ${formatMoney(Math.abs(roi.diff), roi.cur)}）`,
+          `ROI ${roi.mult.toFixed(2)}× · API value ${formatMoney(roi.value, roi.cur)} (${roi.diff >= 0 ? "+" : "-"}${formatMoney(Math.abs(roi.diff), roi.cur)})`
+        );
+      } else {
+        roiBox.style.display = "none";
+      }
+
+      if (state.theme === "pixel-card") renderPixelCard(ctx, state.report, badge, roi);
+      else if (state.theme === "receipt") renderReceipt(ctx, state.report, badge, roi);
+      else renderShellPixel(ctx, state.report, badge, roi);
+
+      const tag = state.isDemo ? t("示例数据", "Demo") : t("本机报告", "Local JSON");
+      document.getElementById("stage-info").textContent = `${tag} · ${state.report.year} · ${canvas.width} × ${canvas.height}`;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.textContent = ""; }, 2600);
+    }
+
+    function loadFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || parsed.schema !== 1 || typeof parsed.year !== "number") throw new Error("schema");
+          state.report = parsed;
+          state.isDemo = false;
+          draw();
+          toast(`${UI[state.lang].loaded}: ${file.name}`);
+        } catch {
+          toast(UI[state.lang].invalidJson);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById("lang-zh").onclick = () => { state.lang = "zh"; applyI18n(); draw(); };
+    document.getElementById("lang-en").onclick = () => { state.lang = "en"; applyI18n(); draw(); };
+    document.querySelectorAll(".theme-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.theme = btn.dataset.theme;
+        draw();
+      };
+    });
+    document.getElementById("opt-hide-cost").onchange = e => { state.hideCost = e.target.checked; draw(); };
+    document.getElementById("opt-hide-models").onchange = e => { state.hideModels = e.target.checked; draw(); };
+    document.getElementById("opt-hide-signoff").onchange = e => { state.hideSignoff = e.target.checked; draw(); };
+    document.getElementById("roi-spent").oninput = e => { state.spent = e.target.value; draw(); };
+    document.getElementById("roi-clear").onclick = () => { document.getElementById("roi-spent").value = ""; state.spent = ""; draw(); };
+    document.getElementById("reset-demo").onclick = () => { state.report = buildDemoReport(); state.isDemo = true; draw(); };
+
+    const dz = document.getElementById("dropzone");
+    const fi = document.getElementById("file-input");
+    fi.onchange = e => loadFile(e.target.files[0]);
+    dz.ondragover = e => { e.preventDefault(); dz.classList.add("dragover"); };
+    dz.ondragleave = () => dz.classList.remove("dragover");
+    dz.ondrop = e => { e.preventDefault(); dz.classList.remove("dragover"); loadFile(e.dataTransfer.files[0]); };
+
+    document.getElementById("btn-download").onclick = () => {
+      const a = document.createElement("a");
+      a.download = `wrapped-${state.report.year}-${state.theme}${state.lang === "en" ? "-en" : ""}.png`;
+      a.href = document.getElementById("canvas").toDataURL("image/png");
+      a.click();
+      toast(UI[state.lang].downloaded);
+    };
+
+    document.getElementById("btn-copy").onclick = async () => {
+      const r = state.report;
+      const badge = computeAward(r);
+      const cur = state.lang === "en" ? "USD" : "CNY";
+      const costR = costRange(r, cur);
+      const costPart = !state.hideCost && costR ? t(`，API 等值 ${formatMoney(costR[0], cur)}`, `, ~${formatMoney(costR[0], cur)} API value`) : "";
+      const caption = t(
+        `我的 ${r.year} AI 编程年报出炉！累计消耗 ${(r.tokens || 0).toLocaleString()} tokens（${equivText(r.tokens)}），年度称号「${!state.hideCost && badge.level ? `Lv.${badge.level} ` : ""}${badge.title}」${costPart}。\n纯本地零依赖生成 👉 https://github.com/toszyrt/token-rewind`,
+        `My ${r.year} AI Coding Rewind: ${(r.tokens || 0).toLocaleString()} tokens (${equivText(r.tokens)}) — ${!state.hideCost && badge.level ? `Lv.${badge.level} ` : ""}${badge.title}${costPart}.\nGenerated 100% locally with zero deps 👉 https://github.com/toszyrt/token-rewind`
+      );
+      try { await navigator.clipboard.writeText(caption); toast(UI[state.lang].copied); } catch { toast(caption); }
+    };
+
+    applyI18n();
+    draw();
+  </script>
+</body>
+</html>

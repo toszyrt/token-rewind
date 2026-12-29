@@ -35,7 +35,47 @@ def _unique(pairs):
     return obj
 
 
-def _history(path, key):
+def _parse_event_day(stamp: str, tz) -> str:
+    value = stamp.strip()
+    if len(value) == 10:
+        d = date.fromisoformat(value)
+        if d.isoformat() != value:
+            raise AccountError("invalid")
+        return value
+    dt = datetime.fromisoformat(
+        value.removesuffix("Z") + ("+00:00" if value.endswith("Z") else "")
+    )
+    if dt.tzinfo is None:
+        return dt.date().isoformat()
+    return dt.astimezone(tz).date().isoformat()
+
+
+def _usage_export_csv(header: list[str], rows, tz) -> dict[str, int]:
+    """Read per-event usage CSV exports (such as Cursor personal dashboard CSV)."""
+    cols = [col.strip().lower() for col in header]
+    if len(cols) != len(set(cols)) or "date" not in cols or "total tokens" not in cols:
+        raise AccountError("invalid")
+    date_i = cols.index("date")
+    total_i = cols.index("total tokens")
+    result: dict[str, int] = {}
+    for row in rows:
+        if not row or all(not cell.strip() for cell in row):
+            continue
+        if len(row) != len(header):
+            raise AccountError("invalid")
+        day = _parse_event_day(row[date_i], tz)
+        raw = row[total_i].strip()
+        if not raw:
+            tokens = 0
+        elif raw.isascii() and raw.isdecimal():
+            tokens = int(raw)
+        else:
+            raise AccountError("invalid")
+        result[day] = result.get(day, 0) + tokens
+    return result
+
+
+def _history(path, key, tz=None):
     """Read one harness's dated totals. Never infer its share of a multi-source total."""
     path = Path(path).expanduser()
     if not path.is_file() or path.stat().st_size > 16 * 1024 * 1024:
@@ -43,14 +83,17 @@ def _history(path, key):
     with path.open(encoding="utf-8-sig", newline="") as f:
         if path.suffix.lower() == ".csv":
             rows = csv.reader(f, strict=True)
-            if next(rows, None) != ["date", "tokens"]:
-                raise AccountError("invalid")
-            result = {}
-            for stamp, value in rows:
-                if not value.isascii() or not value.isdecimal() or stamp in result:
-                    raise AccountError("invalid")
-                result[stamp] = int(value)
-            return result
+            header = next(rows, None)
+            if header == ["date", "tokens"]:
+                result = {}
+                for stamp, value in rows:
+                    if not value.isascii() or not value.isdecimal() or stamp in result:
+                        raise AccountError("invalid")
+                    result[stamp] = int(value)
+                return result
+            if header is not None:
+                return _usage_export_csv(header, rows, tz)
+            raise AccountError("invalid")
         report = json.load(f, object_pairs_hook=_unique)
     if report.get("schema") != 1:
         raise AccountError("invalid")
@@ -93,7 +136,7 @@ def supplement(sink, providers, now, history=None, *, automatic=False):
     info = {"basis": basis, "reported_tokens": 0, "reported_days": 0, "added": {}, "error": None}
     try:
         if history is not None:
-            raw = _history(history, sink.id)
+            raw = _history(history, sink.id, sink.tz)
         else:
             module = import_module(providers[sink.id])
             if automatic:

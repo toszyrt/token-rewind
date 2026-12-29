@@ -1,3 +1,60 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "token-rewind"
+version = "0.2.0"
+description = "Turn a year with coding assistants into pixel-art posters, cyber receipts, and widescreen cards — pure Python stdlib, zero dependencies."
+readme = "README.en.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "toszyrt" }]
+keywords = [
+    "ai",
+    "coding",
+    "wrapped",
+    "tokens",
+    "claude-code",
+    "codex",
+    "cursor",
+    "antigravity",
+    "pixel-art",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/toszyrt/token-rewind"
+Repository = "https://github.com/toszyrt/token-rewind"
+Issues = "https://github.com/toszyrt/token-rewind/issues"
+
+[project.scripts]
+token-rewind = "token_rewind.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["token_rewind", "harnesses", "templates"]
+exclude = [
+    "**/test_*.py",
+    "**/previews/**",
+]
+
+[tool.hatch.build.targets.wheel.force-include]
+"pricing" = "pricing"
+"sponsors" = "sponsors"
+
 [tool.ruff]
 target-version = "py311"
 line-length = 100

@@ -1,4 +1,4 @@
-"""Both README images must match a CLI export using the public example."""
+"""All README preview images must match a CLI export using the public example."""
 
 import io
 import unittest
@@ -22,22 +22,28 @@ class PreviewTests(unittest.TestCase):
     def test_readme_examples_are_current(self):
         with TemporaryDirectory() as temp, redirect_stdout(io.StringIO()):
             for lang, suffix, doc in [("zh", "", "README.md"), ("en", "-en", "README.en.md")]:
-                preview = f"templates/shell_pixel/previews/overview{suffix}.png"
-                self.assertIn(preview, (ROOT / doc).read_text(encoding="utf-8"))
+                readme = (ROOT / doc).read_text(encoding="utf-8")
                 main(
                     [
                         "--lang",
                         lang,
                         "--from-summary",
                         str(ROOT / "examples/report.json"),
-                        "--sponsor",
-                        "ucloud",
+                        "--template",
+                        "all",
                         "--out",
                         temp,
                     ]
                 )
-                actual = (Path(temp) / f"wrapped-2026-shell-pixel{suffix}.png").read_bytes()
-                self.assertTrue(
-                    pixels(actual) == pixels((ROOT / preview).read_bytes()),
-                    f"Run make previews to refresh {preview}",
-                )
+                for folder, cli_id in (
+                    ("shell_pixel", "shell-pixel"),
+                    ("receipt", "receipt"),
+                    ("pixel_card", "pixel-card"),
+                ):
+                    preview = f"templates/{folder}/previews/overview{suffix}.png"
+                    self.assertIn(preview, readme)
+                    actual = (Path(temp) / f"wrapped-2026-{cli_id}{suffix}.png").read_bytes()
+                    self.assertTrue(
+                        pixels(actual) == pixels((ROOT / preview).read_bytes()),
+                        f"Run make previews to refresh {preview}",
+                    )

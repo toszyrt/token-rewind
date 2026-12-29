@@ -123,37 +123,41 @@ class SponsorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sponsors.choose(2026, "stale")
 
-    def test_one_selection_and_one_render_per_export(self):
+    def test_default_is_clean_and_explicit_sponsor_renders_once(self):
         self.campaign("one")
         self.campaign("two")
-        for args, requested in (((), None), (("--single", "--sponsor", "two"), "two")):
-            with (
-                self.subTest(args=args),
-                patch.object(sponsors, "choose", wraps=sponsors.choose) as choose,
-                patch.object(renderer, "render", wraps=renderer.render) as render,
-            ):
-                self.run_cli(*args)
-                choose.assert_called_once_with(2026, requested)
-                render.assert_called_once()
-                selected = render.call_args.kwargs["sponsor"].id
-                self.assertIn(selected, {"one", "two"} if requested is None else {requested})
-                self.assertEqual(
-                    list(self.root.glob("*.png")), [self.root / "wrapped-2026-shell-pixel.png"]
-                )
+        with (
+            patch.object(sponsors, "choose", wraps=sponsors.choose) as choose,
+            patch.object(renderer, "render", wraps=renderer.render) as render,
+        ):
+            self.run_cli()
+            choose.assert_not_called()
+            render.assert_called_once()
+            self.assertNotIn("sponsor", render.call_args.kwargs)
+        with (
+            patch.object(sponsors, "choose", wraps=sponsors.choose) as choose,
+            patch.object(renderer, "render", wraps=renderer.render) as render,
+        ):
+            self.run_cli("--single", "--sponsor", "two")
+            choose.assert_called_once_with(2026, "two")
+            render.assert_called_once()
+            self.assertEqual(render.call_args.kwargs["sponsor"].id, "two")
+            self.assertEqual(
+                list(self.root.glob("*.png")), [self.root / "wrapped-2026-shell-pixel.png"]
+            )
         self.assertFalse(list(self.root.glob("*.json")))
 
-    def test_disable_and_fallback_preserve_clean_version(self):
+    def test_default_and_no_sponsor_produce_identical_clean_poster(self):
         self.campaign("one")
         with patch.object(sponsors, "discover", side_effect=AssertionError("read disabled assets")):
+            self.run_cli()
+            default_bytes = (self.root / "wrapped-2026-shell-pixel.png").read_bytes()
             self.run_cli("--no-sponsor")
         poster = self.root / "wrapped-2026-shell-pixel.png"
         self.assertEqual(list(self.root.glob("*.png")), [poster])
-        before = poster.read_bytes()
-        self.run_cli()
-        self.assertNotEqual(before, poster.read_bytes())
-        self.directory.joinpath("one/qr.txt").write_text("broken")
-        self.run_cli()
-        self.assertEqual(before, poster.read_bytes())
+        self.assertEqual(default_bytes, poster.read_bytes())
+        self.run_cli("--sponsor", "one")
+        self.assertNotEqual(default_bytes, poster.read_bytes())
 
     def test_empty_profile_skips_selection_and_rendering(self):
         with (

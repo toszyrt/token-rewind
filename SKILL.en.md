@@ -21,9 +21,9 @@ python3 -B scripts/wrapped.py --lang en --list
 python3 -B scripts/wrapped.py --lang en --year 2026 --tz Asia/Shanghai --only codex claude_code antigravity --out /path/to/report
 ```
 
-- A full export writes `wrapped-YYYY-shell-pixel-en.png`, `wrapped-YYYY-en.md` and `wrapped-YYYY-en.json`. The single 1080 × 1920 poster includes a year-long heatmap. Keep the generated title and level. If no estimate is available, show the title alone. Use `--summary-only` for a report without a poster.
+- A full export writes `wrapped-YYYY-shell-pixel-en.png`, `wrapped-YYYY-en.md` and `wrapped-YYYY-en.json`. Pass `--template receipt` for a 1080 × 1920 cyber thermal receipt, `--template pixel-card` for a 1280 × 720 widescreen card, or `--template all` to render all three styles; add `--terminal` for a color ANSI terminal card. Keep the generated title and level. If no estimate is available, show the title alone. Use `--summary-only` for a report without a poster.
 - Levels from Lv.1 to Lv.10 use the estimated API cost of priced requests. Both languages use the same CNY thresholds. Preserve any cost range and use its lower bound for the level. Actual charges can differ. If an old summary lacks `cost`, explain that pricing requires a fresh scan.
-- The footer shows one randomly selected sponsor. Use `--no-sponsor` for an ad-free request or `--sponsor ucloud` to preview that sponsor.
+- Posters are sponsor-free by default. Pass `--sponsor ucloud` explicitly to include a sponsor footer on supported templates.
 - Without token counts, the poster emphasizes sessions. When there is no activity, report the diagnostics. Check for stale images from previous runs.
 - To redraw the same data or change languages, pass a saved JSON file via `--from-summary`. This renders only the PNG. Preview with synthetic data as follows.
 

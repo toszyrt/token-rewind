@@ -19,6 +19,7 @@ from .diagnostics import localize_report
 from .i18n import LANGUAGES, language, text
 from .markdown import amount, markdown, source_label
 from .pricing import price_table
+from .terminal import render_terminal
 
 
 def _parser(catalog: Catalog) -> argparse.ArgumentParser:
@@ -129,19 +130,35 @@ def _parser(catalog: Catalog) -> argparse.ArgumentParser:
     draw.add_argument(
         "--template",
         default="shell-pixel",
-        choices=tuple(catalog.templates),
-        help=text("选择海报模板", "select a poster template"),
+        choices=(*catalog.templates, "all"),
+        help=text(
+            "选择海报模板，传 all 一次生成全部风格",
+            "select a poster template, or 'all' to render every style",
+        ),
+    )
+    draw.add_argument(
+        "--terminal",
+        action="store_true",
+        help=text(
+            "在终端打印彩色像素年报卡片与热力图",
+            "print a color terminal card with a compact yearly heatmap",
+        ),
     )
     # Older scripts may still request the now-standard single poster.
     draw.add_argument("--single", action="store_true", help=argparse.SUPPRESS)
     group = draw.add_mutually_exclusive_group()
     group.add_argument(
-        "--no-sponsor", action="store_true", help=text("隐藏赞助信息", "omit sponsor footer")
+        "--no-sponsor",
+        action="store_true",
+        help=text("隐藏赞助信息（默认已关闭）", "omit sponsor footer (off by default)"),
     )
     group.add_argument(
         "--sponsor",
         metavar="ID",
-        help=text("指定赞助商，默认随机选择", "preview a specific sponsor (default: random)"),
+        help=text(
+            "显示指定赞助商页脚（默认无赞助）",
+            "show a specific sponsor footer (off by default)",
+        ),
     )
     return parser
 
@@ -270,27 +287,29 @@ def _poster(report: Report, out: Path, args: argparse.Namespace, catalog: Catalo
             file=sys.stderr,
         )
         return
-    if args.template not in catalog.templates:
-        raise ValueError(
-            text(
-                "找不到指定模板，请用 --list 查看可用模板。",
-                "Template missing. Use --list to see available templates.",
+    selected = tuple(catalog.templates) if args.template == "all" else (args.template,)
+    for key in selected:
+        if key not in catalog.templates:
+            raise ValueError(
+                text(
+                    "找不到指定模板，请用 --list 查看可用模板。",
+                    "Template missing. Use --list to see available templates.",
+                )
             )
-        )
-    template = catalog.template(args.template)
-    target = out / f"wrapped-{report['year']}-{args.template}{text('', '-en')}.png"
-
-    sponsor = None
-    if getattr(template, "SUPPORTS_SPONSOR", False) and not args.no_sponsor:
-        sponsor = sponsors.choose(report["year"], args.sponsor)
-    elif args.sponsor:
+    loaded = [(key, catalog.template(key)) for key in selected]
+    if args.sponsor and not any(getattr(t, "SUPPORTS_SPONSOR", False) for _, t in loaded):
         raise ValueError(text("此模板没有赞助位", "This template has no sponsor placement"))
 
-    if sponsor is None:
-        template.render(report, target)
-    else:
-        cast(SponsoredTemplate, template).render(report, target, sponsor=sponsor)
-    print(target)
+    chosen = None
+    if args.sponsor:
+        chosen = sponsors.choose(report["year"], args.sponsor)
+    for key, template in loaded:
+        target = out / f"wrapped-{report['year']}-{key}{text('', '-en')}.png"
+        if chosen is not None and getattr(template, "SUPPORTS_SPONSOR", False):
+            cast(SponsoredTemplate, template).render(report, target, sponsor=chosen)
+        else:
+            template.render(report, target)
+        print(target)
 
 
 def main(argv=None):
@@ -379,6 +398,9 @@ def _run(argv):
                 )
             )
         _status(report, saved=bool(args.from_summary))
+        if args.terminal and report["first_date"]:
+            print()
+            print(render_terminal(report))
         if not args.summary_only:
             _poster(report, out, args, catalog)
     except ValueError as exc:

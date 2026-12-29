@@ -43,12 +43,20 @@ python3 -B -m token_rewind --year 2026 --tz Asia/Shanghai --history antigravity 
 
 上例在旧机器上生成 `wrapped/wrapped-2026.json`。把 `/path/to/old.json` 换成复制后的文件路径。新版 JSON 按来源读取 `daily_tokens`。旧版只有一个来源有 token 时才能归属。
 
-CSV 使用 UTF-8，首行固定为 `date,tokens`，每个 ISO 日期只出现一次，用量为非负整数。
+CSV 使用 UTF-8，支持两种表头格式：
+
+1. **按日汇总 CSV**：首行固定为 `date,tokens`，每个 ISO 日期只出现一次，用量为非负整数。
 
 ```csv
 date,tokens
 2026-04-01,125000
 2026-04-02,87000
+```
+
+2. **Cursor 个人导出明细 CSV**：直接传入在 Cursor 个人控制台 Usage 页面导出的事件 CSV（表头含 `Date` 与 `Total Tokens` 列）。程序会自动按报告时区把事件聚合到对应本地自然日，无需手工整理：
+
+```sh
+python3 -B -m token_rewind --history cursor /path/to/usage-events.csv
 ```
 
 `--history` 和 `--only` 支持 [全部 25 个助手 ID](../harnesses/README.md)，包括本机仅检测安装痕迹的工具。可为不同助手重复传入 `--history`，每个助手限一份文件。同一助手在 `--account` 和 `--history` 中只能选一种。

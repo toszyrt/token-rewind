@@ -6,12 +6,20 @@
 
 每个模板将一份 [Report](../token_rewind/contracts.py) 绘制成一张 1080 × 1920 的 PNG。用[合成样例](../examples/report.json)开发，无需安装任何编程助手。图片、字体、许可和渲染测试随模板存放。
 
-| 命令行 ID | 目录与教程 | 输出 |
+| 命令行 ID | 目录与教程 | 尺寸与输出 |
 |---|---|---|
-| `shell-pixel` | [shell_pixel/](shell_pixel/README.md) | 夜景像素风，含年度称号、用量排行、全年热力图和时段分布，支持赞助页脚 |
+| `shell-pixel` | [shell_pixel/](shell_pixel/README.md) | 1080 × 1920 夜景像素风，含年度称号、用量排行、全年热力图和时段分布，支持赞助页脚 |
+| `receipt` | [receipt/](receipt/README.md) | 1080 × 1920 赛博热敏小票，含锯齿撕纸边、模型清单、缓存命中率、Token 换算与像素条形码 |
+| `pixel-card` | [pixel_card/](pixel_card/README.md) | 1280 × 720 横版 16:9 分享卡，带动态像素猫徽章（Lv.8+ 皇冠及习惯彩蛋），适配 X 与 GitHub README |
+
+传入 `--template all` 可一次渲染全部已安装的模板。
 
 <p>
-  <img src="shell_pixel/previews/overview.png" width="320" alt="Shell Pixel 年度海报预览">
+  <img src="shell_pixel/previews/overview.png" width="260" alt="Shell Pixel 年度海报预览">
+  <img src="receipt/previews/overview.png" width="260" alt="Receipt 赛博小票预览">
+</p>
+<p>
+  <img src="pixel_card/previews/overview.png" width="528" alt="Pixel Card 16:9 横版分享卡预览">
 </p>
 
 ## 添加模板

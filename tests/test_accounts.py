@@ -181,3 +181,29 @@ class AccountTests(unittest.TestCase):
         )
         self.assertEqual(r["sessions"], 0)
         self.assertIsNone(r["favorite_agent"])
+
+    def test_cursor_usage_export_csv_aggregates_local_days(self):
+        export = self.home / "cursor-usage.csv"
+        export.write_text(
+            "Date,Kind,Model,Max Mode,Input (w/ Cache Write),Input (w/o Cache Write),"
+            "Cache Read,Output Tokens,Total Tokens,Cost\n"
+            "2025-04-02T17:00:00.000Z,Included,claude-4-sonnet,No,0,100,400,50,550,0\n"
+            "2025-04-03T02:00:00.000Z,Included,claude-4-sonnet,No,0,200,0,50,250,0\n"
+            "2025-04-04T09:00:00Z,Errored,claude-4-sonnet,No,0,0,0,0,,0\n",
+            encoding="utf-8",
+        )
+        report = collect(self.home, 2025, TZ, NOW, only=["cursor"], histories={"cursor": export})
+        # Both 2025-04-02T17:00Z and 2025-04-03T02:00Z fall on 2025-04-03 in UTC+8.
+        self.assertEqual(report["daily_tokens"], {"2025-04-03": 800})
+        self.assertEqual(report["tokens"], 800)
+
+    def test_invalid_cursor_usage_export_csv_rejects_whole_file(self):
+        export = self.home / "bad-cursor.csv"
+        export.write_text(
+            "Date,Kind,Total Tokens\n2025-04-03T10:00:00Z,Included,100\n"
+            "2025-04-04T10:00:00Z,Included,-5\n",
+            encoding="utf-8",
+        )
+        report = collect(self.home, 2025, TZ, NOW, only=["cursor"], histories={"cursor": export})
+        self.assertIsNone(report["tokens"])
+        self.assertEqual(report["sources"][0]["account"]["error"], "invalid")

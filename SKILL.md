@@ -30,9 +30,9 @@ python3 -B scripts/wrapped.py --list
 python3 -B scripts/wrapped.py --year 2026 --tz Asia/Shanghai --only codex claude_code antigravity --out /path/to/report
 ```
 
-- 默认交付一张 1080 × 1920 的 PNG，另附 Markdown 明细与 JSON 聚合数据。海报汇集年度用量、助手和模型排行、峰值、最晚收工、全年热力图、时段和星期分布。沿用程序生成的称号和等级，无估价时只显示称号。
+- 默认交付一张 1080 × 1920 的 `shell-pixel` PNG，另附 Markdown 明细与 JSON 聚合数据。可用 `--template receipt` 生成赛博热敏小票、`--template pixel-card` 生成 1280 × 720 横版分享卡，或 `--template all` 一次生成全部风格；加 `--terminal` 可在终端打印彩色年报与热力图。沿用程序生成的称号和等级，无估价时只显示称号。
 - Lv.1 至 Lv.10 按可计价请求的 API 开销估值划分，中英文共用人民币门槛。保留估价区间，等级取下限对应的档位。估价与实际支出可能不同。旧汇总没有 `cost` 时提示需要重扫，不用年度总量推算。
-- 默认随机选择一位可用赞助商，仅在页脚展示。用户要求无广告或无赞助时加 `--no-sponsor`。只做盘点时用 `--summary-only`。
+- 默认导出纯净无赞助海报；需要展示赞助页脚时可显式加 `--sponsor ucloud`。只做盘点时用 `--summary-only`。
 - 仅有活动记录时在海报上突出显示会话数。无可用记录时保留诊断报告，不生成空白海报。留意旧输出目录中其他批次的图片。
 - 更换模板或调整排版时，用 `--from-summary` 传入上次的汇总文件，避免扫描到新记录。下面的命令使用合成数据预览。
 
