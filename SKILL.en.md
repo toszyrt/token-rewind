@@ -1,4 +1,4 @@
-# Token Rewind
+# Tokcat
 
 [简体中文](SKILL.md)
 

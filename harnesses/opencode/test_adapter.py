@@ -4,7 +4,7 @@ from contextlib import closing
 
 from harnesses.opencode import adapter
 from tests.helpers import AdapterTestCase, Event
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 
 class OpenCodeTests(AdapterTestCase):

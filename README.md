@@ -1,6 +1,6 @@
-# Token Rewind · Token 倒带
+# Tokcat · AI 编程年报与像素海报
 
-[English](README.en.md) · [在线工坊 Playground](https://toszyrt.github.io/token-rewind/)
+[English](README.en.md) · [在线工坊 Playground](https://toszyrt.github.io/tokcat/)
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-5df8cd?style=flat-square&labelColor=161d3e)](pyproject.toml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero%20(pure%20stdlib)-ffcf68?style=flat-square&labelColor=161d3e)](templates/shell_pixel/canvas.py)
@@ -37,7 +37,7 @@
 直接发给 Codex、Claude Code 或 Antigravity：
 
 ```text
-用 https://github.com/toszyrt/token-rewind 汇总本机和已授权账号的用量，生成我今年的 AI 编程海报。
+用 https://github.com/toszyrt/tokcat 汇总本机和已授权账号的用量，生成我今年的 AI 编程海报。
 ```
 
 默认扫描本机，并用已有授权尝试联网补齐缺失日期；同一助手同一天优先本机记录，查询失败仍保留本机结果，**绝不上传本机日志**。只想纯离线统计时，在末尾加上「仅用本机记录」。
@@ -47,13 +47,13 @@
 支持 Python 3.11+（无需安装任何第三方依赖），结果输出到 `wrapped/`（PNG 海报 + Markdown 明细 + JSON 汇总）：
 
 ```sh
-# 从源码目录运行（或打包发布后用 uvx token-rewind）
-python3 -B -m token_rewind                       # 生成默认夜景像素海报
-python3 -B -m token_rewind --template all        # 一次生成全部 3 套风格海报
-python3 -B -m token_rewind --template receipt    # 赛博热敏小票风格
-python3 -B -m token_rewind --template pixel-card # 16:9 横版分享卡（适配 X / GitHub）
-python3 -B -m token_rewind --terminal            # 在终端打印彩色像素年报与半块热力图
-python3 -B -m token_rewind --offline             # 仅用本机记录，完全离线
+# 从源码目录运行（或打包发布后用 uvx tokcat）
+python3 -B -m tokcat                       # 生成默认夜景像素海报
+python3 -B -m tokcat --template all        # 一次生成全部 3 套风格海报
+python3 -B -m tokcat --template receipt    # 赛博热敏小票风格
+python3 -B -m tokcat --template pixel-card # 16:9 横版分享卡（适配 X / GitHub）
+python3 -B -m tokcat --terminal            # 在终端打印彩色像素年报与半块热力图
+python3 -B -m tokcat --offline             # 仅用本机记录，完全离线
 ```
 
 常用组合：
@@ -61,13 +61,13 @@ python3 -B -m token_rewind --offline             # 仅用本机记录，完全�
 - 仅统计特定助手：`--only codex claude_code antigravity`
 - **Cursor 个人用户导入**：在 Cursor 官网 Usage 页面导出 CSV 后，直接离线合并：
   ```sh
-  python3 -B -m token_rewind --history cursor /path/to/usage-events.csv
+  python3 -B -m tokcat --history cursor /path/to/usage-events.csv
   ```
-- 零日志本地试玩示例：`python3 -B -m token_rewind --from-summary examples/report.json --template all --terminal --out wrapped/demo`
+- 零日志本地试玩示例：`python3 -B -m tokcat --from-summary examples/report.json --template all --terminal --out wrapped/demo`
 
 ### 方式三：浏览器互动工坊（零后端）
 
-打开 [在线工坊](https://toszyrt.github.io/token-rewind/)（或直接本地双击打开 [docs/index.html](docs/index.html)）：
+打开 [在线工坊](https://toszyrt.github.io/tokcat/)（或直接本地双击打开 [docs/index.html](docs/index.html)）：
 - 拖入本机生成的 `wrapped-2026.json`，**纯浏览器本地渲染，文件绝不上传**；
 - 实时切换 3 套风格与中英文、开启**社恐隐私开关**（隐藏金额 / 匿名模型 / 隐藏收工时间）；
 - 内置**订阅回本计算器**，输入年度订阅支出立即算出 API 回本倍数，一键下载高清 PNG 或复制晒图文案。

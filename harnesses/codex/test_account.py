@@ -6,7 +6,7 @@ import unittest
 from datetime import UTC, datetime
 from unittest.mock import patch
 
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 from . import account
 

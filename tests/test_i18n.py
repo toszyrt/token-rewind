@@ -9,10 +9,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from token_rewind.catalog import ROOT
-from token_rewind.cli import main
-from token_rewind.i18n import english, language
-from token_rewind.pricing import load_prices, price_table
+from tokcat.catalog import ROOT
+from tokcat.cli import main
+from tokcat.i18n import english, language
+from tokcat.pricing import load_prices, price_table
 
 HAN = r"[\u4e00-\u9fff]"
 
@@ -95,7 +95,7 @@ class LanguageTests(unittest.TestCase):
     def test_one_fx_file_for_both_directions(self):
         with (
             TemporaryDirectory() as directory,
-            patch("token_rewind.pricing.DIRECTORY", Path(directory)),
+            patch("tokcat.pricing.DIRECTORY", Path(directory)),
         ):
             root = Path(directory)
             for key, currency in [("a", "USD"), ("b", "CNY")]:

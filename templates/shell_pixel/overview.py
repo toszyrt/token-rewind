@@ -2,9 +2,9 @@
 
 import re
 
-from token_rewind.accounts import has_history
-from token_rewind.cost import cost_label
-from token_rewind.i18n import english, text
+from tokcat.accounts import has_history
+from tokcat.cost import cost_label
+from tokcat.i18n import english, text
 
 from .canvas import score
 from .style import (

@@ -37,8 +37,8 @@ python3 -m venv .venv
 .venv/bin/python -m pip install qrcode
 .venv/bin/python scripts/build_qr.py sponsors/my_brand/sponsor.json
 .venv/bin/python scripts/build_qr.py --check sponsors/my_brand/sponsor.json
-python3 -B -m token_rewind --from-summary examples/report.json --sponsor my_brand --out wrapped/demo
-python3 -B -m token_rewind --from-summary examples/report.json --sponsor my_brand --lang en --out wrapped/demo
+python3 -B -m tokcat --from-summary examples/report.json --sponsor my_brand --out wrapped/demo
+python3 -B -m tokcat --from-summary examples/report.json --sponsor my_brand --lang en --out wrapped/demo
 ```
 
 4. The optional `qr_correction` field selects L, M, Q or H error correction. The default is M. A lower level can fit a URL into fewer modules but tolerates less damage. Regenerate the matrix after changing the level.

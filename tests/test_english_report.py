@@ -6,11 +6,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from token_rewind.collect import collect
-from token_rewind.diagnostics import localize_report
-from token_rewind.i18n import language
-from token_rewind.markdown import markdown
-from token_rewind.metrics import Sink, summarize
+from tokcat.collect import collect
+from tokcat.diagnostics import localize_report
+from tokcat.i18n import language
+from tokcat.markdown import markdown
+from tokcat.metrics import Sink, summarize
 
 NOW = datetime(2026, 12, 31, 23, 59, tzinfo=timezone.utc)
 HAN = r"[\u4e00-\u9fff]"

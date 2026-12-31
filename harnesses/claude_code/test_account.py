@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
 from harnesses.claude_code import account
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 KEY = "dummy-key"
 ACTOR = "user_abc"
@@ -32,7 +32,7 @@ def page(*rows, cursor=None, refreshed="2026-01-05T14:00:00Z"):
 
 class ClaudeAccountTests(unittest.TestCase):
     def setUp(self):
-        env = {"ANTHROPIC_ADMIN_KEY": KEY, "TOKEN_REWIND_CLAUDE_ACTOR_ID": ACTOR}
+        env = {"ANTHROPIC_ADMIN_KEY": KEY, "TOKCAT_CLAUDE_ACTOR_ID": ACTOR}
         self.enterContext(patch.dict(os.environ, env, clear=True))
         self.https = self.enterContext(patch.object(account, "HTTPSConnection"))
         self.conn = self.https.return_value
@@ -79,7 +79,7 @@ class ClaudeAccountTests(unittest.TestCase):
     def test_missing_or_ambiguous_credentials_never_connect(self):
         for key, actor in [(KEY, ""), ("", ACTOR), (KEY, "apikey_X"), (KEY, "user_A,user_B")]:
             with patch.dict(
-                os.environ, ANTHROPIC_ADMIN_KEY=key, TOKEN_REWIND_CLAUDE_ACTOR_ID=actor
+                os.environ, ANTHROPIC_ADMIN_KEY=key, TOKCAT_CLAUDE_ACTOR_ID=actor
             ):
                 with self.assertRaisesRegex(AccountError, "^auth$"):
                     account.fetch(2026, NOW, UTC)

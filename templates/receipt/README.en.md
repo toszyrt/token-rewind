@@ -11,6 +11,6 @@
 ## Usage
 
 ```sh
-python3 -B -m token_rewind --lang en --template receipt
-python3 -B -m token_rewind --lang en --from-summary examples/report.json --template receipt --out wrapped/demo
+python3 -B -m tokcat --lang en --template receipt
+python3 -B -m tokcat --lang en --from-summary examples/report.json --template receipt --out wrapped/demo
 ```

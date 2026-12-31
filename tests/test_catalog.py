@@ -18,7 +18,7 @@ class CatalogTests(unittest.TestCase):
         self.root = Path(tmp.name)
         # Only copy runtime code and assets. No installed adapters, reports or logs.
         for pattern in (
-            "token_rewind/*.py",
+            "tokcat/*.py",
             "harnesses/__init__.py",
             "templates/__init__.py",
             "templates/shell_pixel/*.py",
@@ -51,7 +51,7 @@ class CatalogTests(unittest.TestCase):
     def cli(self, *args, expected_status=0):
         # A new interpreter per command keeps earlier imports from masking eager loading.
         run = subprocess.run(
-            [sys.executable, "-E", "-S", "-B", "-X", "utf8", "-m", "token_rewind", *args],
+            [sys.executable, "-E", "-S", "-B", "-X", "utf8", "-m", "tokcat", *args],
             cwd=self.root,
             encoding="utf-8",
             capture_output=True,

@@ -51,7 +51,7 @@
 
 右上角的 token 里程碑按年度总量计算，包含去重后补录的日用量。仅有日汇总的部分无法估价，不影响等级。
 
-[称号规则](../token_rewind/awards.py)按下表顺序选第一项匹配的称号。不足 7 个正用量日时使用「探索者」。前三项还要求至少 7 个本机主会话活跃日，比例只按本机用量计算。
+[称号规则](../tokcat/awards.py)按下表顺序选第一项匹配的称号。不足 7 个正用量日时使用「探索者」。前三项还要求至少 7 个本机主会话活跃日，比例只按本机用量计算。
 
 | 称号 | 条件 |
 |---|---|
@@ -79,4 +79,4 @@
 
 参照 [JSON 样例](../examples/report.json)，`daily_tokens` 按日期排序，`weekday_tokens` 从周一开始。按天、月、星期分别求和都等于 `tokens`。按模型求和再加 `unattributed_tokens` 也等于总量，补录计入未归属部分。`hourly_tokens` 从 00 时开始，求和再加各来源的 `account.added` 用量才是总量。缺少本机小时数据时该字段为 `null`。
 
-字段定义在 [Report 和 Source](../token_rewind/contracts.py)，计算过程在 [metrics.py](../token_rewind/metrics.py)。`--from-summary` 使用原始时区与统计截止时间。赞助选择只参与绘制，不进入统计和导出数据。
+字段定义在 [Report 和 Source](../tokcat/contracts.py)，计算过程在 [metrics.py](../tokcat/metrics.py)。`--from-summary` 使用原始时区与统计截止时间。赞助选择只参与绘制，不进入统计和导出数据。

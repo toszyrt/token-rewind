@@ -7,11 +7,11 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from token_rewind.catalog import ROOT
-from token_rewind.cli import main
-from token_rewind.i18n import language
-from token_rewind.insights import cache_hit_ratio, safe_model_label, token_equivalence
-from token_rewind.terminal import _width, render_terminal
+from tokcat.catalog import ROOT
+from tokcat.cli import main
+from tokcat.i18n import language
+from tokcat.insights import cache_hit_ratio, safe_model_label, token_equivalence
+from tokcat.terminal import _width, render_terminal
 
 HAN = r"[\u4e00-\u9fff]"
 

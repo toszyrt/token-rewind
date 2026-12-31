@@ -9,9 +9,9 @@ Keep one original price per model and tier. English displays USD and Chinese dis
 Run from the project root. Omit model IDs for the full list or pass a saved summary to see the models in that report.
 
 ```sh
-python3 -B -m token_rewind --lang en --prices gpt-5.2 deepseek-flash
-python3 -B -m token_rewind --lang zh --prices gpt-5.2 deepseek-flash
-python3 -B -m token_rewind --lang en --prices --from-summary examples/report.json
+python3 -B -m tokcat --lang en --prices gpt-5.2 deepseek-flash
+python3 -B -m tokcat --lang zh --prices gpt-5.2 deepseek-flash
+python3 -B -m tokcat --lang en --prices --from-summary examples/report.json
 ```
 
 ## Update the exchange rate
@@ -64,4 +64,4 @@ Click a provider for its original CSV. Details include the check date, region, a
 
 1. Add one [rates.csv](openai/rates.csv) and one [provider.json](openai/provider.json) under `pricing/<provider>/`. Use the provider's public text API prices. Record `currency` (CNY or USD), `region`, `checked_on` and the official `source`. Use `notes` and `extra_sources` for special conditions.
 2. Keep the column order above and use nonnegative decimal numbers. Each model and tier pair must be unique. Map aliases directly to a base model in the same table. Cross-provider ID collisions, chained aliases or duplicate tiers cause the affected table to be skipped. Include public model IDs only.
-3. Update this index and its [Chinese version](README.md). Run `python3 -B -m unittest tests.test_pricing tests.test_i18n`. Add [English labels](../token_rewind/pricing.py) for any new Chinese tier names.
+3. Update this index and its [Chinese version](README.md). Run `python3 -B -m unittest tests.test_pricing tests.test_i18n`. Add [English labels](../tokcat/pricing.py) for any new Chinese tier names.

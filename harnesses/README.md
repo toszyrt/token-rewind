@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-默认语言为中文（`--lang zh`）。使用 `--lang en` 导出英文报告时，`--only` 的 ID 和计量口径保持一致。新增静态提示可使用 [text(zh, en)](../token_rewind/i18n.py) 选择语言。
+默认语言为中文（`--lang zh`）。使用 `--lang en` 导出英文报告时，`--only` 的 ID 和计量口径保持一致。新增静态提示可使用 [text(zh, en)](../tokcat/i18n.py) 选择语言。
 
 `--only` 和离线导入 `--history` 接受全部 25 个助手 ID。运行 `--list` 查看清单。默认尝试用已有授权补齐账号用量，加 `--offline` 禁止查询账号。点击下表中的名称查看来源与限制，点击 ID 查看读取代码。
 
@@ -37,6 +37,6 @@ Cline 和 Roo Code 共享 [编辑器日志解析](./_shared/cline_logs.py)。Cod
 从[可运行示例](../examples/example_agent/README.md)开始。本机计量包包含 `__init__.py`、`adapter.py`、`test_adapter.py` 和 `README.md`。账号补录另放 `account.py` 与 `test_account.py`。按[贡献指南](../CONTRIBUTING.md)接入，所有适配器共享[统计口径](../docs/metrics.md)。
 
 ```sh
-python3 -B -m token_rewind --list
+python3 -B -m tokcat --list
 python3 -B -m unittest discover -s harnesses/codex -t .
 ```

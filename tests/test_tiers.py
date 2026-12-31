@@ -4,9 +4,9 @@ import unittest
 from dataclasses import replace
 from datetime import datetime, timezone
 
-from token_rewind.contracts import TokenSplit
-from token_rewind.pricing import load_prices
-from token_rewind.tiers import eligible_rates
+from tokcat.contracts import TokenSplit
+from tokcat.pricing import load_prices
+from tokcat.tiers import eligible_rates
 
 NOW = datetime(2026, 12, 23, tzinfo=timezone.utc)
 

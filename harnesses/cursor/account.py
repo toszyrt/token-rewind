@@ -17,7 +17,7 @@ from time import monotonic, sleep
 from urllib.parse import urlencode
 from uuid import UUID
 
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 DAY_BASIS = "local"
 _FIRST = datetime(2026, 7, 19, tzinfo=UTC)  # Earlier Grok Bot events also say "cursor".
@@ -32,7 +32,7 @@ _METERS = (
 
 
 def auto_available(*, detected: bool) -> bool:
-    return bool(os.getenv("TOKEN_REWIND_CURSOR_KEY") and os.getenv("TOKEN_REWIND_CURSOR_USER_ID"))
+    return bool(os.getenv("TOKCAT_CURSOR_KEY") and os.getenv("TOKCAT_CURSOR_USER_ID"))
 
 
 def _request(query, auth):
@@ -115,8 +115,8 @@ def _tokens(usage):
 
 def fetch(year: int, now: datetime, tz: tzinfo | None) -> dict[str, int]:
     """Aggregate complete local days, retaining no user or billing details."""
-    key = os.getenv("TOKEN_REWIND_CURSOR_KEY", "")
-    member = os.getenv("TOKEN_REWIND_CURSOR_USER_ID", "")
+    key = os.getenv("TOKCAT_CURSOR_KEY", "")
+    member = os.getenv("TOKCAT_CURSOR_USER_ID", "")
     if (
         not re.fullmatch(r"[!-~]{1,512}", key)
         or ":" in key

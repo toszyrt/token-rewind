@@ -1,7 +1,7 @@
 """A short sponsor credit with a separate call to action beside the QR code."""
 
-from token_rewind.contracts import Sponsor
-from token_rewind.i18n import english, text
+from tokcat.contracts import Sponsor
+from tokcat.i18n import english, text
 
 from .canvas import Canvas
 from .style import BG, DIM, INK, MINT, dashes

@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 
 @dataclass(frozen=True)

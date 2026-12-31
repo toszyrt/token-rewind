@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from token_rewind.accounts import has_history
-from token_rewind.awards import award
-from token_rewind.contracts import Report, Sponsor
+from tokcat.accounts import has_history
+from tokcat.awards import award
+from tokcat.contracts import Report, Sponsor
 
 from . import overview, rhythm, sponsorship, style
 from .canvas import Canvas

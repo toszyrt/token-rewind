@@ -7,8 +7,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from token_rewind.contracts import Sponsor
-from token_rewind.i18n import language
+from tokcat.contracts import Sponsor
+from tokcat.i18n import language
 
 from . import renderer, rhythm
 
@@ -165,7 +165,7 @@ class ShellPixelTests(unittest.TestCase):
         self.assertIn("$2.50", labels)
         self.assertNotIn("90% priced", labels)
         self.assertIn("Lv.2", labels)
-        self.assertIn("github.com/toszyrt/token-rewind", labels)
+        self.assertIn("github.com/toszyrt/tokcat", labels)
         self.assertNotIn("Local logs", "".join(labels))
         self.assertNotIn("Feb 28 - Feb 29", "".join(labels))
         self.assertNotEqual(plain, self.poster(r))
@@ -175,7 +175,7 @@ class ShellPixelTests(unittest.TestCase):
     def test_independent_level_and_price_tiles(self):
         from unittest.mock import Mock
 
-        from token_rewind.awards import award
+        from tokcat.awards import award
 
         from .overview import highlights
 

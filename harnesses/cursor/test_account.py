@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
 
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 from . import account
 
@@ -45,7 +45,7 @@ def page(*rows, cursor=None):
 
 class CursorAccountTests(TestCase):
     def setUp(self):
-        self.env = {"TOKEN_REWIND_CURSOR_KEY": KEY, "TOKEN_REWIND_CURSOR_USER_ID": MEMBER}
+        self.env = {"TOKCAT_CURSOR_KEY": KEY, "TOKCAT_CURSOR_USER_ID": MEMBER}
         self.enterContext(patch.object(account.os, "getenv", side_effect=self.env.get))
         self.https = self.enterContext(patch.object(account, "HTTPSConnection"))
         self.conn = self.https.return_value
@@ -106,7 +106,7 @@ class CursorAccountTests(TestCase):
             with self.assertRaisesRegex(AccountError, "^unsupported$"):
                 account.fetch(year, now, UTC)
         for key, user in [("", MEMBER), ("secret:", MEMBER), (KEY, ""), (KEY, "user_a,user_b")]:
-            self.env.update(TOKEN_REWIND_CURSOR_KEY=key, TOKEN_REWIND_CURSOR_USER_ID=user)
+            self.env.update(TOKCAT_CURSOR_KEY=key, TOKCAT_CURSOR_USER_ID=user)
             with self.assertRaisesRegex(AccountError, "^auth$"):
                 account.fetch(2026, NOW, UTC)
         self.https.assert_not_called()

@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from token_rewind.contracts import EventSink, TokenSplit
+from tokcat.contracts import EventSink, TokenSplit
 
 ID = "gemini_cli"
 COMMANDS = ("gemini",)

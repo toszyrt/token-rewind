@@ -10,7 +10,7 @@ from http.client import HTTPException, HTTPSConnection
 from io import StringIO
 from urllib.parse import urlencode
 
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 DAY_BASIS = "utc"
 _MAX_BYTES = 4 * 1024 * 1024
@@ -26,7 +26,7 @@ _REQUIRED = {"day", "user_type", "user_id", "provider", "model", *_COUNTS}
 
 def auto_available(*, detected: bool) -> bool:
     return bool(
-        os.getenv("TOKEN_REWIND_OPENCODE_KEY") and os.getenv("TOKEN_REWIND_OPENCODE_USER_ID")
+        os.getenv("TOKCAT_OPENCODE_KEY") and os.getenv("TOKCAT_OPENCODE_USER_ID")
     )
 
 
@@ -82,8 +82,8 @@ def _totals(data: bytes, member: str, days: set[str]) -> dict[str, int]:
 
 def fetch(year: int, now: datetime, tz: tzinfo | None) -> dict[str, int]:
     """Return completed UTC dates wholly within the local reporting year."""
-    key = os.getenv("TOKEN_REWIND_OPENCODE_KEY", "")
-    member = os.getenv("TOKEN_REWIND_OPENCODE_USER_ID", "")
+    key = os.getenv("TOKCAT_OPENCODE_KEY", "")
+    member = os.getenv("TOKCAT_OPENCODE_USER_ID", "")
     if not re.fullmatch(r"[!-~]{1,512}", key) or not re.fullmatch(
         r"(user|svcacct)_[A-Za-z0-9_-]{1,128}", member
     ):

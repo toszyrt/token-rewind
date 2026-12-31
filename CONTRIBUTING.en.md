@@ -1,19 +1,19 @@
-# Contributing to Token Rewind
+# Contributing to Tokcat
 
 [简体中文](CONTRIBUTING.md)
 
 Use Python 3.11 or newer. Run these commands from the project root to list available extensions, render an English poster from synthetic data, and run the test suite.
 
 ```sh
-python3 -B -m token_rewind --list
-python3 -B -m token_rewind --lang en --from-summary examples/report.json --out wrapped/demo
+python3 -B -m tokcat --list
+python3 -B -m tokcat --lang en --from-summary examples/report.json --out wrapped/demo
 python3 -B -m unittest discover
 ```
 
 ## Find the right directory
 
 ```text
-token-rewind/
+tokcat/
 ├── harnesses/                  One package per coding assistant
 │   ├── codex/                  Reader, tests and counting rules
 │   ├── _shared/                Parsers shared by related assistants
@@ -24,7 +24,7 @@ token-rewind/
 │   └── openai/                 provider.json and rates.csv
 ├── sponsors/                   One data directory per sponsor
 │   └── ucloud/                 sponsor.json and qr.txt
-├── token_rewind/               CLI, discovery, aggregation and public types
+├── tokcat/               CLI, discovery, aggregation and public types
 ├── examples/                   Synthetic report, sample adapter and receipt template
 ├── tests/                      Integration tests and shared test helpers
 ├── docs/                       Counting rules and history imports
@@ -33,7 +33,7 @@ token-rewind/
 └── SKILL.md                    Skill instructions
 ```
 
-The [CLI](token_rewind/cli.py) uses the [catalog](token_rewind/catalog.py) to find extensions. Each adapter sends usage increments to an [EventSink](token_rewind/contracts.py). The [collector](token_rewind/collect.py) isolates failures by source, and [metrics.py](token_rewind/metrics.py) combines the results into a single report. Markdown looks up model IDs in a local price table. Templates receive the aggregate report and, optionally, a sponsor at render time.
+The [CLI](tokcat/cli.py) uses the [catalog](tokcat/catalog.py) to find extensions. Each adapter sends usage increments to an [EventSink](tokcat/contracts.py). The [collector](tokcat/collect.py) isolates failures by source, and [metrics.py](tokcat/metrics.py) combines the results into a single report. Markdown looks up model IDs in a local price table. Templates receive the aggregate report and, optionally, a sponsor at render time.
 
 - `--list` reads the extension directories and detection settings without scanning logs.
 - `--only` limits which adapters load. `--summary-only` skips rendering and sponsor selection.
@@ -48,7 +48,7 @@ Copy the [sample adapter](examples/example_agent/README.en.md). Its two syntheti
 cp -R examples/example_agent harnesses/example_agent
 mkdir -p wrapped/fixture/.example/usage
 cp examples/example_agent/sample.jsonl wrapped/fixture/.example/usage/
-python3 -B -m token_rewind --lang en --only example_agent --year 2025 --home wrapped/fixture --out wrapped/example
+python3 -B -m tokcat --lang en --only example_agent --year 2025 --home wrapped/fixture --out wrapped/example
 python3 -B -m unittest harnesses.example_agent.test_adapter
 ```
 
@@ -58,7 +58,7 @@ Rename the directory and set `ID` in `adapter.py` to match. Set `NAME` to the di
 2. Deduplicate archives, forks and repeated snapshots. Convert cumulative counters to increments and handle resets before calling `sink.emit(session, timestamp, tokens=None, model=None, *, child=False, active=True, cached=None)`.
 3. Use a stable string for the session ID. It stays in memory. Acceptable timestamps include ISO 8601 strings with offsets, timezone-aware datetimes and Unix seconds. Divide millisecond timestamps by 1,000. The metrics layer applies the requested year and timezone.
 4. Send each call's input and output as one nonnegative integer. Use `None` when usage is unknown. Cache reads are part of the total. Report them separately in `cached` without adding them twice. Avoid estimates from context length, quotas, window limits or file size.
-   For cost estimation, optionally pass `split=TokenSplit(uncached, cached, output, cache_write)`. The four non-overlapping counts must sum to the call's `tokens`. Omit `split` for cumulative snapshots or ambiguous data. See [tier selection](token_rewind/tiers.py) and [cost aggregation](token_rewind/cost.py).
+   For cost estimation, optionally pass `split=TokenSplit(uncached, cached, output, cache_write)`. The four non-overlapping counts must sum to the call's `tokens`. Omit `split` for cumulative snapshots or ambiguous data. See [tier selection](tokcat/tiers.py) and [cost aggregation](tokcat/cost.py).
 5. Set `child=True` for subagents identified by reliable metadata. Their tokens count toward usage while main-session rankings and activity exclude them. Use `active=False` for usage-only checkpoints. Take model IDs from the request or response.
 6. Use fixed messages for `sink.note(...)` and `sink.skip(..., n=1)`. Reports must omit prompts, filenames, session IDs, account details and raw exceptions. Avoid credentials and remote services.
 
@@ -68,7 +68,7 @@ Keep synthetic tests in `test_adapter.py`. The shared [Recorder](tests/helpers.p
 
 ## Add account support to a harness
 
-Keep `adapter.py` offline. Put account support in an optional `harnesses/<id>/account.py`. See [OpenCode](harnesses/opencode/account.py) and the [merge logic](token_rewind/accounts.py).
+Keep `adapter.py` offline. Put account support in an optional `harnesses/<id>/account.py`. See [OpenCode](harnesses/opencode/account.py) and the [merge logic](tokcat/accounts.py).
 
 - To support automatic queries, implement `auto_available(*, detected: bool) -> bool`. The `detected` flag indicates a local installation or profile. Use only local checks when importing the module and running this hook. Without the hook, queries require an explicit `--account` selection.
 - Implement `fetch(year, now, tz) -> dict[str, int]` returning personal daily totals as `YYYY-MM-DD` keys with nonnegative integer counts. Declare `DAY_BASIS` as `local` for the report time zone, `utc` for UTC or `service` for provider dates. Let the core deduplicate days. Never synthesize session events.
@@ -83,16 +83,16 @@ The [sponsor directory](sponsors/README.en.md) holds copy, public links and loca
 
 ## Maintain API prices
 
-Follow the [pricing guide](pricing/README.en.md). Keep rates and official sources together for each provider. Verify tier boundaries, cache-read units and source currency. Run `python3 -B -m unittest tests.test_pricing` and inspect `python3 -B -m token_rewind --lang en --prices`. Each tier has one source price. A single exchange rate converts that price to CNY for Chinese and USD for English.
+Follow the [pricing guide](pricing/README.en.md). Keep rates and official sources together for each provider. Verify tier boundaries, cache-read units and source currency. Run `python3 -B -m unittest tests.test_pricing` and inspect `python3 -B -m tokcat --lang en --prices`. Each tier has one source price. A single exchange rate converts that price to CNY for Chinese and USD for English.
 
 ## Localize a change
 
 The default language is Chinese (`--lang zh`). A full export with `--lang en` and the built-in template creates `wrapped-YYYY-en.json`, `wrapped-YYYY-en.md` and `wrapped-YYYY-shell-pixel-en.png`. The two languages can share an output directory.
 
-Use [text(zh, en)](token_rewind/i18n.py) to select user-facing copy before inserting variables. Keep JSON keys, model IDs and directory IDs stable. Test the English branch in a scoped language context.
+Use [text(zh, en)](tokcat/i18n.py) to select user-facing copy before inserting variables. Keep JSON keys, model IDs and directory IDs stable. Test the English branch in a scoped language context.
 
 ```python
-from token_rewind.i18n import language, text
+from tokcat.i18n import language, text
 
 with language("en"):
     assert text("会话", "Sessions") == "Sessions"

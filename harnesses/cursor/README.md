@@ -6,13 +6,13 @@ Cursor 仅支持按团队成员补录每日 token 总量。本机只检测安装
 
 请通过本机的密钥管理工具设置两个环境变量，避免把密钥粘贴进提示词或命令行。
 
-- `TOKEN_REWIND_CURSOR_KEY` 使用具有 `read:*` 权限的团队 API 密钥。
-- `TOKEN_REWIND_CURSOR_USER_ID` 填写本人在该团队的 `user_…` 成员 ID。可向管理员索取，邮箱和数字 ID 无效。
+- `TOKCAT_CURSOR_KEY` 使用具有 `read:*` 权限的团队 API 密钥。
+- `TOKCAT_CURSOR_USER_ID` 填写本人在该团队的 `user_…` 成员 ID。可向管理员索取，邮箱和数字 ID 无效。
 
 若只希望查询 Cursor 账号，保留其他助手的本机记录，在项目根目录运行以下命令。
 
 ```sh
-python3 -B -m token_rewind --account cursor
+python3 -B -m tokcat --account cursor
 ```
 
 [官方账单接口](https://cursor.com/docs/account/teams/admin-api)会把 2026 年 7 月 19 日以前的 Grok Bot 用量也标为 Cursor。因此只统计从 2026-07-19 00:00 UTC 起完整落在所选年份内、已经结束的本地自然日。北京时间最早可从 7 月 20 日算起。

@@ -4,8 +4,8 @@ from bisect import bisect_left
 from calendar import isleap
 from datetime import date, timedelta
 
-from token_rewind.accounts import has_history
-from token_rewind.i18n import english, text
+from tokcat.accounts import has_history
+from tokcat.i18n import english, text
 
 from .style import DIM, GOLD, INK, LILAC, MINT, MONTHS, date_label
 

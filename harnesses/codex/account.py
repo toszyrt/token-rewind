@@ -5,7 +5,7 @@ import shutil
 from subprocess import DEVNULL, PIPE, Popen, TimeoutExpired
 from threading import Timer
 
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 DAY_BASIS = "service"
 
@@ -67,7 +67,7 @@ def fetch(year, now, tz):
         deadline = Timer(25, server.kill)
         deadline.start()
         try:
-            client = {"name": "token_rewind", "title": "Token Rewind", "version": "1.0.0"}
+            client = {"name": "tokcat", "title": "Tokcat", "version": "1.0.0"}
             _send(server, {"id": 1, "method": "initialize", "params": {"clientInfo": client}})
             _send(server, {"method": "initialized", "params": {}})
             return _daily(_send(server, {"id": 2, "method": "account/usage/read"}))

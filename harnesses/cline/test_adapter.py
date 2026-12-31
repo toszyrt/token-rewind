@@ -2,7 +2,7 @@ import json
 
 from harnesses.cline import adapter
 from tests.helpers import AdapterTestCase, Event, editor_request
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 STAMP = 1800000000000
 

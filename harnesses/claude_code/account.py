@@ -12,7 +12,7 @@ from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from http.client import HTTPException, HTTPSConnection
 from urllib.parse import urlencode
 
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 DAY_BASIS = "local"
 _HOUR = timedelta(hours=1)
@@ -21,7 +21,7 @@ _MAX_BYTES = 2 * 1024 * 1024
 
 
 def auto_available(*, detected: bool) -> bool:
-    return bool(os.getenv("ANTHROPIC_ADMIN_KEY") and os.getenv("TOKEN_REWIND_CLAUDE_ACTOR_ID"))
+    return bool(os.getenv("ANTHROPIC_ADMIN_KEY") and os.getenv("TOKCAT_CLAUDE_ACTOR_ID"))
 
 
 def _request(query, key):
@@ -124,7 +124,7 @@ def _window(start, end, tz, actor, key):
 def fetch(year: int, now: datetime, tz: tzinfo | None) -> dict[str, int]:
     """Return complete local days only. Never consult Claude's login files."""
     key = os.getenv("ANTHROPIC_ADMIN_KEY", "")
-    actor = os.getenv("TOKEN_REWIND_CLAUDE_ACTOR_ID", "")
+    actor = os.getenv("TOKCAT_CLAUDE_ACTOR_ID", "")
     if not re.fullmatch(r"[!-~]{1,4096}", key) or not re.fullmatch(
         r"user_[\w-]{1,128}", actor, re.ASCII
     ):

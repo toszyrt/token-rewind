@@ -7,7 +7,7 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
-from token_rewind.contracts import EventSink, TokenSplit
+from tokcat.contracts import EventSink, TokenSplit
 
 ID = "docker_agent"
 COMMANDS = ("docker-agent", "cagent")

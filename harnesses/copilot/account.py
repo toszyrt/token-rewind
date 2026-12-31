@@ -16,7 +16,7 @@ from calendar import monthrange
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from urllib.parse import urlencode
 
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 DAY_BASIS = "utc"
 _FIRST = date(2026, 12, 1)  # Earlier reports can have credits but no token counts.

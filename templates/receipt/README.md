@@ -11,7 +11,7 @@
 ## 使用方式
 
 ```sh
-python3 -B -m token_rewind --template receipt
-python3 -B -m token_rewind --from-summary examples/report.json --template receipt --out wrapped/demo
-python3 -B -m token_rewind --from-summary examples/report.json --template receipt --lang en --out wrapped/demo
+python3 -B -m tokcat --template receipt
+python3 -B -m tokcat --from-summary examples/report.json --template receipt --out wrapped/demo
+python3 -B -m tokcat --from-summary examples/report.json --template receipt --lang en --out wrapped/demo
 ```

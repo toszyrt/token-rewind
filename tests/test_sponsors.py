@@ -9,10 +9,10 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from templates.shell_pixel import renderer
-from token_rewind import sponsors
-from token_rewind.catalog import ROOT
-from token_rewind.cli import main
-from token_rewind.i18n import language
+from tokcat import sponsors
+from tokcat.catalog import ROOT
+from tokcat.cli import main
+from tokcat.i18n import language
 
 
 class SponsorTests(unittest.TestCase):

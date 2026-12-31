@@ -8,12 +8,12 @@ from pathlib import Path
 
 from templates.shell_pixel.canvas import Canvas, score
 from templates.shell_pixel.style import compact, date_label, short_date
-from token_rewind.accounts import has_history
-from token_rewind.awards import award
-from token_rewind.contracts import Report
-from token_rewind.cost import cost_label
-from token_rewind.i18n import text
-from token_rewind.insights import (
+from tokcat.accounts import has_history
+from tokcat.awards import award
+from tokcat.contracts import Report
+from tokcat.cost import cost_label
+from tokcat.i18n import text
+from tokcat.insights import (
     cache_hit_ratio,
     habit_tagline,
     safe_model_label,
@@ -87,9 +87,9 @@ def _dashed(canvas: Canvas, y: int, *, double: bool = False) -> None:
 
 
 def _header(canvas: Canvas, report: Report, badge) -> None:
-    canvas.sprite(222, 134, CAT_STAMP, 4, CAT_COLORS)
-    canvas.sprite(858, 134, CAT_STAMP, 4, CAT_COLORS)
-    canvas.text(540, 128, "TOKEN REWIND", 6, INK, "center", weight=2, gap=5)
+    canvas.sprite(292, 134, CAT_STAMP, 4, CAT_COLORS)
+    canvas.sprite(788, 134, CAT_STAMP, 4, CAT_COLORS)
+    canvas.text(540, 128, "TOKCAT", 7, INK, "center", weight=2, gap=10)
     subtitle = text("AI 编程年度账单 · OFFICIAL RECEIPT", "AI CODING RECEIPT | YEAR IN REVIEW")
     canvas.text(540, 184, subtitle, 2, DIM, "center", gap=2)
     _dashed(canvas, 214, double=True)
@@ -367,7 +367,7 @@ def _barcode(canvas: Canvas, report: Report, badge) -> None:
     canvas.text(540, 1584, quote, 3, INK, "center", weight=1, limit=820)
 
     # Deterministic pixel barcode seeded strictly from aggregate counts.
-    seed = f"token-rewind:{report['year']}:{report['tokens']}:{report['sessions']}:{badge.level}"
+    seed = f"tokcat:{report['year']}:{report['tokens']}:{report['sessions']}:{badge.level}"
     digest = hashlib.sha256(seed.encode("utf-8")).digest()
     bits = "".join(f"{b:08b}" for b in digest)
     bars = "101" + bits[:118] + "101"
@@ -378,11 +378,11 @@ def _barcode(canvas: Canvas, report: Report, badge) -> None:
             guard = i < 3 or i >= len(bars) - 3 or 58 <= i <= 62
             canvas.rect(start_x + i * bar_w, 1624, bar_w, 108 if guard else 96, INK)
 
-    serial = f"TR-{report['year']}-{report['tokens'] or 0}"
+    serial = f"TC-{report['year']}-{report['tokens'] or 0}"
     if badge.level:
         serial += f"-LV{badge.level}"
     canvas.text(540, 1756, serial, 2, DIM, "center", gap=4)
-    footer = "github.com/toszyrt/token-rewind  |  $ exit 0"
+    footer = "github.com/toszyrt/tokcat  |  $ exit 0"
     canvas.text(540, 1802, footer, 2, MUTED, "center", gap=1)
 
 

@@ -34,9 +34,9 @@ Automatic imports support [Codex](codex/account.py), [GitHub Copilot](copilot/ac
 
 Start with the [working example](../examples/example_agent/README.en.md). Local readers use `__init__.py`, `adapter.py`, `test_adapter.py` and `README.md`. Account imports use `account.py` and `test_account.py`. Follow the [contribution guide](../CONTRIBUTING.en.md) and shared [counting rules](../docs/metrics.en.md).
 
-The CLI defaults to Chinese (`--lang zh`). Use `--lang en` for English output. The language leaves harness IDs and counting rules unchanged. Choose fixed diagnostics with [text(zh, en)](../token_rewind/i18n.py) before sending them to the event sink.
+The CLI defaults to Chinese (`--lang zh`). Use `--lang en` for English output. The language leaves harness IDs and counting rules unchanged. Choose fixed diagnostics with [text(zh, en)](../tokcat/i18n.py) before sending them to the event sink.
 
 ```sh
-python3 -B -m token_rewind --lang en --list
+python3 -B -m tokcat --lang en --list
 python3 -B -m unittest discover -s harnesses/codex -t .
 ```

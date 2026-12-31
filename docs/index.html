@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Token Rewind · AI Coding Wrapped Playground</title>
+  <title>Tokcat · AI Coding Wrapped Playground</title>
   <style>
     :root {
       --bg: #080b1e;
@@ -293,13 +293,13 @@
           <span class="dot" style="background:var(--gold)"></span>
           <span class="dot" style="background:var(--mint)"></span>
         </span>
-        <span>~/token-rewind</span>
+        <span>~/tokcat</span>
         <span class="brand-tag" data-i18n="playgroundTag">Browser Studio</span>
       </div>
       <div class="top-actions">
         <button class="pill-btn active" id="lang-zh">中文 (¥)</button>
         <button class="pill-btn" id="lang-en">English ($)</button>
-        <a class="pill-btn" href="https://github.com/toszyrt/token-rewind" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="pill-btn" href="https://github.com/toszyrt/tokcat" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </div>
   </header>
@@ -372,7 +372,7 @@
 
       <div class="cli-hint">
         <div style="margin-bottom:4px" data-i18n="cliHint">Generate your own JSON locally (zero deps):</div>
-        <code>uvx token-rewind --template all</code>
+        <code>uvx tokcat --template all</code>
       </div>
     </section>
 
@@ -464,7 +464,7 @@
         copyBtn: "复制晒图文案",
         cliHint: "在本地零依赖生成你的 JSON 报告：",
         loaded: "已加载本地报告",
-        invalidJson: "需要 Token Rewind schema 1 汇总 JSON",
+        invalidJson: "需要 Tokcat schema 1 汇总 JSON",
         copied: "晒图文案已复制到剪贴板！",
         downloaded: "已导出高清 PNG！"
       },
@@ -486,7 +486,7 @@
         copyBtn: "Copy Caption",
         cliHint: "Generate your own JSON locally (zero deps):",
         loaded: "Loaded local report",
-        invalidJson: "Expected a Token Rewind schema 1 JSON file",
+        invalidJson: "Expected a Tokcat schema 1 JSON file",
         copied: "Share caption copied!",
         downloaded: "High-res PNG downloaded!"
       }
@@ -697,7 +697,7 @@
       ctx.fillStyle = "#3C4678"; ctx.fillRect(0, 42, W, 3);
       [["#FF868F", 38], ["#FFCF68", 68], ["#5DF8CD", 98]].forEach(([c, x]) => { ctx.fillStyle = c; ctx.fillRect(x - 7, 15, 14, 14); });
       ctx.fillStyle = "#B7BDE8"; ctx.font = '600 18px ui-monospace, monospace'; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText(`~/token-rewind --year ${report.year}`, 130, 22);
+      ctx.fillText(`~/tokcat --year ${report.year}`, 130, 22);
       ctx.textAlign = "right"; ctx.fillStyle = "#FFCF68";
       if (badge.milestone) ctx.fillText(badge.milestone, 1200, 22);
       ctx.fillStyle = "#5DF8CD"; ctx.fillText(">_", 1246, 22);
@@ -714,7 +714,7 @@
 
       ctx.textAlign = "left"; ctx.fillStyle = "#FFF3D8";
       ctx.font = '800 40px ui-monospace, "PingFang SC", "Microsoft YaHei", monospace';
-      ctx.fillText(t(`${report.year} AI 编程年报`, `${report.year} AI REWIND`), 152, 88);
+      ctx.fillText(t(`${report.year} AI 编程年报`, `${report.year} AI RECAP`), 152, 88);
 
       let bx = 152;
       if (!state.hideCost && badge.level) {
@@ -885,7 +885,7 @@
 
       // Footer
       ctx.textAlign = "left"; ctx.fillStyle = "#B7BDE8"; ctx.font = '600 16px ui-monospace, monospace';
-      ctx.fillText("github.com/toszyrt/token-rewind", 40, 694);
+      ctx.fillText("github.com/toszyrt/tokcat", 40, 694);
       ctx.textAlign = "right"; ctx.fillStyle = "#8795CD";
       ctx.fillText(t("纯本地渲染 · 零数据上传", "100% local · Zero uploads"), 1240, 694);
     }
@@ -913,7 +913,7 @@
 
       ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#16222B";
       ctx.font = '900 54px ui-monospace, monospace';
-      ctx.fillText("TOKEN REWIND", 540, 134);
+      ctx.fillText("TOKCAT", 540, 134);
       ctx.fillStyle = "#556270"; ctx.font = '600 20px ui-monospace, "PingFang SC", monospace';
       ctx.fillText(t("AI 编程年度账单 · OFFICIAL RECEIPT", "AI CODING RECEIPT · YEAR IN REVIEW"), 540, 184);
       dashed(214, true);
@@ -1032,7 +1032,7 @@
       ctx.fillStyle = "#556270"; ctx.font = '600 18px ui-monospace, monospace';
       ctx.fillText(`TR-${report.year}-${report.tokens || 0}`, 540, 1760);
       ctx.fillStyle = "#8C8574";
-      ctx.fillText("github.com/toszyrt/token-rewind  |  $ exit 0", 540, 1804);
+      ctx.fillText("github.com/toszyrt/tokcat  |  $ exit 0", 540, 1804);
     }
 
     function renderShellPixel(ctx, report, badge, roi) {
@@ -1043,7 +1043,7 @@
       ctx.fillStyle = "#3C4678"; ctx.fillRect(0, 50, W, 4);
       [["#FF868F", 54], ["#FFCF68", 94], ["#5DF8CD", 134]].forEach(([c, x]) => { ctx.fillStyle = c; ctx.fillRect(x - 9, 17, 18, 18); });
       ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#B7BDE8"; ctx.font = '600 24px ui-monospace, monospace';
-      ctx.fillText("~/token-rewind", 176, 26);
+      ctx.fillText("~/tokcat", 176, 26);
       ctx.textAlign = "right"; ctx.fillStyle = "#FFCF68"; if (badge.milestone) ctx.fillText(badge.milestone, 956, 26);
       ctx.fillStyle = "#5DF8CD"; ctx.fillText(">_", 1024, 26);
 
@@ -1070,7 +1070,7 @@
 
       // Header text
       ctx.textAlign = "center"; ctx.fillStyle = "#FFCF68"; ctx.font = '900 66px ui-monospace, "PingFang SC", monospace';
-      ctx.fillText(t(`${report.year} AI 编程年报`, `${report.year} AI REWIND`), 540, 112);
+      ctx.fillText(t(`${report.year} AI 编程年报`, `${report.year} AI RECAP`), 540, 112);
 
       const tile = (x, y, w, h, edge, fill) => { ctx.fillStyle = edge; ctx.fillRect(x, y, w, h); ctx.fillStyle = fill; ctx.fillRect(x + 4, y + 4, w - 8, h - 8); };
       tile(52, 548, 468, 128, "#514580", "#1C1B40");
@@ -1142,7 +1142,7 @@
       ctx.fillStyle = "#B7BDE8"; ctx.font = '600 24px ui-monospace, "PingFang SC", monospace';
       ctx.fillText(`"${badge.tagline}"  ·  ${equivText(report.tokens)}`, 540, 1690);
       ctx.fillStyle = "#8795CD"; ctx.font = '600 22px ui-monospace, monospace';
-      ctx.fillText("github.com/toszyrt/token-rewind", 540, 1848);
+      ctx.fillText("github.com/toszyrt/tokcat", 540, 1848);
     }
 
     function updatePresets() {
@@ -1260,8 +1260,8 @@
       const costR = costRange(r, cur);
       const costPart = !state.hideCost && costR ? t(`，API 等值 ${formatMoney(costR[0], cur)}`, `, ~${formatMoney(costR[0], cur)} API value`) : "";
       const caption = t(
-        `我的 ${r.year} AI 编程年报出炉！累计消耗 ${(r.tokens || 0).toLocaleString()} tokens（${equivText(r.tokens)}），年度称号「${!state.hideCost && badge.level ? `Lv.${badge.level} ` : ""}${badge.title}」${costPart}。\n纯本地零依赖生成 👉 https://github.com/toszyrt/token-rewind`,
-        `My ${r.year} AI Coding Rewind: ${(r.tokens || 0).toLocaleString()} tokens (${equivText(r.tokens)}) — ${!state.hideCost && badge.level ? `Lv.${badge.level} ` : ""}${badge.title}${costPart}.\nGenerated 100% locally with zero deps 👉 https://github.com/toszyrt/token-rewind`
+        `我的 ${r.year} AI 编程年报出炉！累计消耗 ${(r.tokens || 0).toLocaleString()} tokens（${equivText(r.tokens)}），年度称号「${!state.hideCost && badge.level ? `Lv.${badge.level} ` : ""}${badge.title}」${costPart}。\n纯本地零依赖生成 👉 https://github.com/toszyrt/tokcat`,
+        `My ${r.year} AI Coding Recap: ${(r.tokens || 0).toLocaleString()} tokens (${equivText(r.tokens)}) — ${!state.hideCost && badge.level ? `Lv.${badge.level} ` : ""}${badge.title}${costPart}.\nGenerated 100% locally with zero deps 👉 https://github.com/toszyrt/tokcat`
       );
       try { await navigator.clipboard.writeText(caption); toast(UI[state.lang].copied); } catch { toast(caption); }
     };

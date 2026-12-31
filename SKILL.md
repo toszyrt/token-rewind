@@ -1,9 +1,9 @@
 ---
-name: token-rewind
-description: Generate an AI coding year-in-review poster from local Codex, Claude Code, Antigravity and other harness logs. Automatically fill missing days using existing account access, or import a saved report. Look up API prices or extend Token Rewind. 用于本机 AI 编程年报、换机补录、年度像素海报、助手和模型用量盘点、API 单价查询及适配器、模板和赞助商扩展。支持中文和英文。
+name: tokcat
+description: Generate an AI coding year-in-review poster from local Codex, Claude Code, Antigravity and other harness logs. Automatically fill missing days using existing account access, or import a saved report. Look up API prices or extend Tokcat. 用于本机 AI 编程年报、换机补录、年度像素海报、助手和模型用量盘点、API 单价查询及适配器、模板和赞助商扩展。支持中文和英文。
 ---
 
-# Token Rewind · Token 倒带
+# Tokcat
 
 [English instructions](SKILL.en.md)
 

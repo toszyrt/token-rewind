@@ -176,8 +176,8 @@ def _load(path: Path) -> Report:
     ):
         raise ValueError(
             text(
-                "需要 Token Rewind 格式版本 1 的汇总文件",
-                "Expected a Token Rewind schema 1 summary",
+                "需要 Tokcat 格式版本 1 的汇总文件",
+                "Expected a Tokcat schema 1 summary",
             )
         )
     return report

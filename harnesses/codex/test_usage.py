@@ -6,8 +6,8 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from token_rewind.collect import collect
-from token_rewind.markdown import markdown
+from tokcat.collect import collect
+from tokcat.markdown import markdown
 
 from .fixtures import legacy, row
 

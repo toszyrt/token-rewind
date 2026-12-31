@@ -146,7 +146,7 @@ def render_terminal(report: Report, *, color: bool | None = None) -> str:
     def rule(char: str = "─") -> str:
         return _fg("border", f"├{char * (inner + 2)}┤", color=use_color)
 
-    header_left = f"~/token-rewind · {report['year']} " + text("AI 编程年报", "AI REWIND")
+    header_left = f"~/tokcat · {report['year']} " + text("AI 编程年报", "AI RECAP")
     header_right = badge.milestone
     extra = _width(header_right) + 1 if header_right else 0
     dash_count = max(1, inner - 3 - _width(header_left) - extra)
@@ -279,7 +279,7 @@ def render_terminal(report: Report, *, color: bool | None = None) -> str:
         out.append(rule())
         out.append(frame(_fg("lilac", rec, color=use_color), _width(rec)))
 
-    foot = "github.com/toszyrt/token-rewind"
+    foot = "github.com/toszyrt/tokcat"
     right_foot = text("纯本地 · 零依赖", "100% local · zero deps") if not english() else "100% local · zero deps"
     f_dashes = max(1, inner - 4 - _width(foot) - _width(right_foot))
     out.append(

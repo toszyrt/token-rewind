@@ -1,6 +1,6 @@
 """Normalize verified single-call counts without changing adapter usage totals."""
 
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 
 def request_split(

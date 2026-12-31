@@ -1,6 +1,6 @@
 """Palette, sprites and terminal frame for the annual poster."""
 
-from token_rewind.i18n import english
+from tokcat.i18n import english
 
 from .canvas import score
 
@@ -105,7 +105,7 @@ def header(canvas, year, *, combined=False, milestone=""):
     for x, color in zip([54, 94, 134], [PINK, GOLD, MINT]):
         canvas.rect(x - 11, 20, 22, 12, color)
         canvas.rect(x - 6, 15, 12, 22, color)
-    title = "~/token-rewind" + (
+    title = "~/tokcat" + (
         ("  +  history" if english() else "  +  历史补录") if combined else ""
     )
     canvas.text(176, 26, title, 3, DIM, gap=1, limit=540)
@@ -118,7 +118,7 @@ def header(canvas, year, *, combined=False, milestone=""):
     score(canvas, 250, 107, year, 12, GOLD, shadow="9C4F42", height=11)
     for y, ink in ((110, "4D427E"), (104, INK)):
         if english():
-            canvas.text(685, y, "AI REWIND", 9, ink, "center", 4, 5)
+            canvas.text(685, y, "AI RECAP", 9, ink, "center", 4, 5)
         else:
             canvas.text(484, y, "AI", 9, ink, "center", 4, 5)
             canvas.text(765, y, "编程年报", 7, ink, "center", 3, 8)
@@ -127,4 +127,4 @@ def header(canvas, year, *, combined=False, milestone=""):
     canvas.sprite(981, 78, STAR, 3, dict(x="8274EC"))
     canvas.banner(166, "night")
     # Follow the angle of the shooting stars in the open sky above the CRT.
-    canvas.watermark(428, 202, "github.com/toszyrt/token-rewind", -7, "C5C3F4")
+    canvas.watermark(428, 202, "github.com/toszyrt/tokcat", -7, "C5C3F4")

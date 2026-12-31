@@ -7,7 +7,7 @@ import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 
-from token_rewind.contracts import EventSink, TokenSplit
+from tokcat.contracts import EventSink, TokenSplit
 
 ID = "codex"
 COMMANDS = ("codex",)

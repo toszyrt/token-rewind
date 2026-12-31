@@ -6,13 +6,13 @@ Cursor supplies daily token totals for one team member. Local detection checks i
 
 Set both environment variables with your local secret manager. Keep the key out of prompts and command lines.
 
-- `TOKEN_REWIND_CURSOR_KEY` holds a team API key with the `read:*` scope.
-- `TOKEN_REWIND_CURSOR_USER_ID` holds your own `user_…` member ID for that team. Ask your administrator for it. Email addresses and numeric IDs do not work.
+- `TOKCAT_CURSOR_KEY` holds a team API key with the `read:*` scope.
+- `TOKCAT_CURSOR_USER_ID` holds your own `user_…` member ID for that team. Ask your administrator for it. Email addresses and numeric IDs do not work.
 
 To query only the Cursor account while retaining other assistants’ local records, run this from the project root.
 
 ```sh
-python3 -B -m token_rewind --lang en --account cursor
+python3 -B -m tokcat --lang en --account cursor
 ```
 
 The [billing API](https://cursor.com/docs/account/teams/admin-api) also labels earlier Grok Bot activity as Cursor. The reader includes only completed local days in the selected year that start on or after July 19, 2026 at 00:00 UTC. In UTC+8, the first eligible day is July 20.

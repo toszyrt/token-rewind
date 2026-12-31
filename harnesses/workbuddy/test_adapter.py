@@ -2,7 +2,7 @@ import json
 
 from harnesses.workbuddy import adapter
 from tests.helpers import AdapterTestCase, Event
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 STAMP = 1798165015755  # milliseconds
 

@@ -37,8 +37,8 @@ python3 -m venv .venv
 .venv/bin/python -m pip install qrcode
 .venv/bin/python scripts/build_qr.py sponsors/my_brand/sponsor.json
 .venv/bin/python scripts/build_qr.py --check sponsors/my_brand/sponsor.json
-python3 -B -m token_rewind --from-summary examples/report.json --sponsor my_brand --out wrapped/demo
-python3 -B -m token_rewind --from-summary examples/report.json --sponsor my_brand --lang en --out wrapped/demo
+python3 -B -m tokcat --from-summary examples/report.json --sponsor my_brand --out wrapped/demo
+python3 -B -m tokcat --from-summary examples/report.json --sponsor my_brand --lang en --out wrapped/demo
 ```
 
 4. 检查两种语言的页脚，扫描成图并比对最终地址。把 `sponsor.json` 和 `qr.txt` 一起提交。素材使用活动方的固定公开链接，不添加用户信息、会话 ID 或重定向追踪。

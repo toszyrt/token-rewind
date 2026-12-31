@@ -8,12 +8,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from token_rewind.collect import collect
-from token_rewind.contracts import TokenSplit
-from token_rewind.cost import cost_label
-from token_rewind.i18n import language
-from token_rewind.markdown import markdown
-from token_rewind.metrics import Sink, summarize
+from tokcat.collect import collect
+from tokcat.contracts import TokenSplit
+from tokcat.cost import cost_label
+from tokcat.i18n import language
+from tokcat.markdown import markdown
+from tokcat.metrics import Sink, summarize
 
 NOW = datetime(2026, 12, 31, 23, tzinfo=timezone.utc)
 
@@ -53,12 +53,12 @@ class EstimateTests(unittest.TestCase):
         self.assertEqual(prices["low"], prices["high"])
         self.assertEqual(Decimal(prices["low"]["USD"]), Decimal("1.00"))
         self.assertEqual(Decimal(prices["low"]["CNY"]), Decimal("4.15"))
-        with patch("token_rewind.cost.exchange_rate", return_value=(Decimal(5), "", "")):
+        with patch("tokcat.cost.exchange_rate", return_value=(Decimal(5), "", "")):
             self.assertEqual(cost_label(report), ("¥9.15", "100%"))
             with language("en"):
                 self.assertEqual(cost_label(report), ("$1.83", "100%"))
                 self.assertIn("$1.83", markdown(report))
-        with patch("token_rewind.cost.exchange_rate", return_value=None):
+        with patch("tokcat.cost.exchange_rate", return_value=None):
             self.assertIsNone(cost_label(report))
         self.assertEqual(json.dumps(report), original)
 

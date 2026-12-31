@@ -7,8 +7,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from token_rewind.catalog import ROOT
-from token_rewind.cli import main
+from tokcat.catalog import ROOT
+from tokcat.cli import main
 
 
 def pixels(png):

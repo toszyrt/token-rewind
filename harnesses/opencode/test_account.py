@@ -6,14 +6,14 @@ from datetime import datetime, timedelta, timezone
 from email.message import Message
 from unittest.mock import patch
 
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 from . import account
 
 UTC = timezone.utc
 NOW = datetime(2026, 1, 5, 9, tzinfo=UTC)
-KEY = "TOKEN_REWIND_OPENCODE_KEY"
-USER = "TOKEN_REWIND_OPENCODE_USER_ID"
+KEY = "TOKCAT_OPENCODE_KEY"
+USER = "TOKCAT_OPENCODE_USER_ID"
 HEADER = (
     "day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_tokens,"
     "cache_read_tokens,cache_write_5m_tokens,cache_write_1h_tokens,cost_micro_cents,cost_usd\r\n"

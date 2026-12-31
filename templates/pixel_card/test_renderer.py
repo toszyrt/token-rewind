@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from templates.shell_pixel.test_renderer import sample_report
-from token_rewind.i18n import language
+from tokcat.i18n import language
 
 from . import renderer
 

@@ -3,8 +3,8 @@
 import unittest
 from pathlib import Path
 
-from token_rewind import sponsors
-from token_rewind.catalog import ROOT, Catalog
+from tokcat import sponsors
+from tokcat.catalog import ROOT, Catalog
 
 
 class ExtensionTests(unittest.TestCase):

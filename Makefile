@@ -1,5 +1,5 @@
 PYTHON ?= python3
-CLI = $(PYTHON) -B -m token_rewind
+CLI = $(PYTHON) -B -m tokcat
 
 .PHONY: list test demo
 list:

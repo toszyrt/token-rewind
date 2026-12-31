@@ -4,7 +4,7 @@ from datetime import datetime
 
 from harnesses.docker_agent import adapter
 from tests.helpers import AdapterTestCase, Event
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 
 class DockerAgentTests(AdapterTestCase):

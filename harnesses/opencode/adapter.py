@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 from harnesses._shared.usage import request_split
-from token_rewind.contracts import EventSink
+from tokcat.contracts import EventSink
 
 ID = "opencode"
 COMMANDS = ("opencode",)

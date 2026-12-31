@@ -26,12 +26,12 @@ from templates.shell_pixel.style import (
     date_label,
     short_date,
 )
-from token_rewind.accounts import has_history
-from token_rewind.awards import award
-from token_rewind.contracts import Report
-from token_rewind.cost import cost_label
-from token_rewind.i18n import english, text
-from token_rewind.insights import (
+from tokcat.accounts import has_history
+from tokcat.awards import award
+from tokcat.contracts import Report
+from tokcat.cost import cost_label
+from tokcat.i18n import english, text
+from tokcat.insights import (
     cache_hit_ratio,
     habit_kind,
     habit_tagline,
@@ -101,7 +101,7 @@ def _topbar(canvas: Canvas, report: Report, badge) -> None:
     for x, color in zip((38, 68, 98), (PINK, GOLD, MINT)):
         canvas.rect(x - 8, 16, 16, 10, color)
         canvas.rect(x - 5, 13, 10, 16, color)
-    cmd = f"~/token-rewind --year {report['year']}"
+    cmd = f"~/tokcat --year {report['year']}"
     if has_history(report):
         cmd += " +history" if english() else " +历史补录"
     canvas.text(132, 22, cmd, 2, DIM, gap=1, limit=660)
@@ -132,7 +132,7 @@ def _avatar_and_header(canvas: Canvas, report: Report, badge) -> None:
 
     # Title + level badge + tagline.
     heading = (
-        f"{report['year']} AI REWIND" if english() else f"{report['year']} AI 编程年报"
+        f"{report['year']} AI RECAP" if english() else f"{report['year']} AI 编程年报"
     )
     canvas.text(152, 86, heading, 5, INK, weight=2, gap=3, limit=760)
     x = 152
@@ -412,7 +412,7 @@ def _mini_bars(
 
 
 def _footer(canvas: Canvas) -> None:
-    canvas.text(40, 694, "github.com/toszyrt/token-rewind", 2, DIM, gap=1)
+    canvas.text(40, 694, "github.com/toszyrt/tokcat", 2, DIM, gap=1)
     canvas.text(
         1240,
         694,

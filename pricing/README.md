@@ -9,9 +9,9 @@
 从项目根目录运行。省略模型 ID 可查全表，传入已有汇总文件可只查年报中出现的型号。
 
 ```sh
-python3 -B -m token_rewind --prices gpt-5.2 deepseek-flash
-python3 -B -m token_rewind --lang en --prices gpt-5.2 deepseek-flash
-python3 -B -m token_rewind --prices --from-summary examples/report.json
+python3 -B -m tokcat --prices gpt-5.2 deepseek-flash
+python3 -B -m tokcat --lang en --prices gpt-5.2 deepseek-flash
+python3 -B -m tokcat --prices --from-summary examples/report.json
 ```
 
 ## 更新汇率
@@ -64,4 +64,4 @@ python3 -B -m token_rewind --prices --from-summary examples/report.json
 
 1. 在 `pricing/<provider>/` 下放一份 [rates.csv](openai/rates.csv) 和一份 [provider.json](openai/provider.json)。以厂商公开的文本 API 价格为准，注明 `currency`（CNY 或 USD）、`region`、`checked_on` 与官网 `source`。有特殊条件时补充 `notes` 和 `extra_sources`。
 2. 按上面的列顺序使用非负十进制数。每个型号和档位组合只登记一次。别名直接指向本表基础型号。跨厂商 ID 冲突、链式别名或重复档位会导致整张表被跳过。只提交公开型号。
-3. 更新本页和[英文索引](README.en.md)，运行 `python3 -B -m unittest tests.test_pricing tests.test_i18n`。若新增中文档位词，请同步补充 [英文标签](../token_rewind/pricing.py)。
+3. 更新本页和[英文索引](README.en.md)，运行 `python3 -B -m unittest tests.test_pricing tests.test_i18n`。若新增中文档位词，请同步补充 [英文标签](../tokcat/pricing.py)。

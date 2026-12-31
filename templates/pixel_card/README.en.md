@@ -11,6 +11,6 @@
 ## Usage
 
 ```sh
-python3 -B -m token_rewind --lang en --template pixel-card
-python3 -B -m token_rewind --lang en --from-summary examples/report.json --template pixel-card --out wrapped/demo
+python3 -B -m tokcat --lang en --template pixel-card
+python3 -B -m tokcat --lang en --from-summary examples/report.json --template pixel-card --out wrapped/demo
 ```

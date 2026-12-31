@@ -2,7 +2,7 @@ import json
 
 from harnesses.pi import adapter
 from tests.helpers import AdapterTestCase, Event
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 
 class PiTests(AdapterTestCase):

@@ -10,9 +10,9 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from harnesses.codex.fixtures import row
-from token_rewind.cli import main
-from token_rewind.collect import collect
-from token_rewind.cost import cost_label
+from tokcat.cli import main
+from tokcat.collect import collect
+from tokcat.cost import cost_label
 
 TZ = timezone(timedelta(hours=8))
 NOW = datetime(2026, 1, 5, tzinfo=TZ)
@@ -83,7 +83,7 @@ class AccountTests(unittest.TestCase):
     def test_invalid_cli_combinations_fail_before_scanning(self):
         file = ["--history", "codex", str(self.csv)]
         query = ["--account", "codex"]
-        with patch("token_rewind.cli._report") as run, redirect_stderr(io.StringIO()):
+        with patch("tokcat.cli._report") as run, redirect_stderr(io.StringIO()):
             for args in (
                 query + file,
                 file + file,

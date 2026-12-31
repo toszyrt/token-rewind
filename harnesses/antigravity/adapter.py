@@ -6,7 +6,7 @@ from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 
-from token_rewind.contracts import EventSink, TokenSplit
+from tokcat.contracts import EventSink, TokenSplit
 
 ID = "antigravity"
 COMMANDS = ("agy", "antigravity")

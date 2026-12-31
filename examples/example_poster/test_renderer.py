@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from token_rewind.i18n import language
+from tokcat.i18n import language
 
 from .renderer import render
 

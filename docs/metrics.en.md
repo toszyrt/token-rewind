@@ -1,8 +1,8 @@
-# How Token Rewind counts usage
+# How Tokcat counts usage
 
 [简体中文](metrics.md)
 
-Token Rewind scans standard log locations in your profile and tries to fill missing dates from [authorized accounts](accounts.en.md) by default. Use `--offline` to skip account queries. Both `--home` for an alternate profile and `--history` for a local summary or CSV disable automatic queries. Usage and conversation text can share a JSONL record. Exports include aggregate counts, dates, assistant and model identifiers, and fixed diagnostics. Deleted logs, remote history and unsupported formats can leave gaps.
+Tokcat scans standard log locations in your profile and tries to fill missing dates from [authorized accounts](accounts.en.md) by default. Use `--offline` to skip account queries. Both `--home` for an alternate profile and `--history` for a local summary or CSV disable automatic queries. Usage and conversation text can share a JSONL record. Exports include aggregate counts, dates, assistant and model identifiers, and fixed diagnostics. Deleted logs, remote history and unsupported formats can leave gaps.
 
 Check the [harness index](../harnesses/README.en.md) for each adapter's paths, deduplication rules and limitations. Use `--list` to inspect supported sources and `--only` to select them. An installation trace alone provides no usage estimate.
 
@@ -55,7 +55,7 @@ The annual API cost estimate for priced requests determines the level. Both lang
 
 The token milestone in the top right tracks the annual total, including imported days after deduplication. Daily totals lack the details needed for pricing, so they leave the level unchanged.
 
-The [title rules](../token_rewind/awards.py) choose the first match below. Fewer than seven days with positive usage earn Explorer. The first three rules require at least seven local active days and use only local tokens in the percentages.
+The [title rules](../tokcat/awards.py) choose the first match below. Fewer than seven days with positive usage earn Explorer. The first three rules require at least seven local active days and use only local tokens in the percentages.
 
 | Title | Requirement |
 |---|---|
@@ -83,4 +83,4 @@ The optional `cost` field stores `priced_tokens` and the summed `low` and `high`
 
 In the [sample JSON](../examples/report.json), `daily_tokens` is sorted by date and `weekday_tokens` starts on Monday. Daily, monthly and weekday sums each equal `tokens`. Model usage plus `unattributed_tokens` gives the same total. Imported tokens are unattributed. The sum of `hourly_tokens` (midnight first) plus all sources’ `account.added` counts equals the total. Without local hourly data, `hourly_tokens` is `null`.
 
-See [Report and Source](../token_rewind/contracts.py) for the fields and [metrics.py](../token_rewind/metrics.py) for the calculations. Re-rendering with `--from-summary` preserves the original timezone and cutoff timestamp. Sponsor selection affects only the poster.
+See [Report and Source](../tokcat/contracts.py) for the fields and [metrics.py](../tokcat/metrics.py) for the calculations. Re-rendering with `--from-summary` preserves the original timezone and cutoff timestamp. Sponsor selection affects only the poster.

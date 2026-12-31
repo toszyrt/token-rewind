@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from token_rewind.contracts import EventSink
+from tokcat.contracts import EventSink
 
 ID = "example_agent"
 NAME = "Example Agent"

@@ -2,7 +2,7 @@ import json
 
 from harnesses.claude_code import adapter
 from tests.helpers import AdapterTestCase, Event
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 STAMP = "2026-11-01T01:20:00Z"
 

@@ -9,10 +9,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from token_rewind.catalog import ROOT
-from token_rewind.cli import main
-from token_rewind.markdown import markdown
-from token_rewind.pricing import load_prices, price_table
+from tokcat.catalog import ROOT
+from tokcat.cli import main
+from tokcat.markdown import markdown
+from tokcat.pricing import load_prices, price_table
 
 
 class PricingTests(unittest.TestCase):
@@ -46,8 +46,8 @@ class PricingTests(unittest.TestCase):
             with (
                 self.subTest(args=args),
                 redirect_stdout(StringIO()) as result,
-                patch("token_rewind.cli.collect", side_effect=AssertionError("scanned profile")),
-                patch("token_rewind.cli._poster", side_effect=AssertionError("rendered image")),
+                patch("tokcat.cli.collect", side_effect=AssertionError("scanned profile")),
+                patch("tokcat.cli._poster", side_effect=AssertionError("rendered image")),
             ):
                 main(args)
                 self.assertIn("gpt-5.2", result.getvalue())

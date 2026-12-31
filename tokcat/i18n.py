@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 LANGUAGES = ("zh", "en")
-_current = ContextVar("token_rewind_language", default="zh")
+_current = ContextVar("tokcat_language", default="zh")
 
 
 def english() -> bool:

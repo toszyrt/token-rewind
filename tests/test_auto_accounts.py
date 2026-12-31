@@ -16,8 +16,8 @@ from harnesses.codex.fixtures import legacy
 from harnesses.copilot import account as copilot
 from harnesses.cursor import account as cursor
 from harnesses.opencode import account as opencode
-from token_rewind.catalog import Catalog
-from token_rewind.cli import main
+from tokcat.catalog import Catalog
+from tokcat.cli import main
 
 
 class AutomaticAccountsTests(unittest.TestCase):
@@ -26,8 +26,8 @@ class AutomaticAccountsTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, {"HOME": str(self.home)}, clear=True))
         self.enterContext(patch.object(Path, "home", return_value=self.home))
         self.enterContext(patch.object(Path, "cwd", return_value=self.home))
-        self.enterContext(patch("token_rewind.collect._present", return_value=False))
-        clock = self.enterContext(patch("token_rewind.cli.datetime"))
+        self.enterContext(patch("tokcat.collect._present", return_value=False))
+        clock = self.enterContext(patch("tokcat.cli.datetime"))
         clock.now.return_value = datetime(2025, 6, 1).astimezone()
         self.ready, self.fetch = {}, {}
         for key, module in Catalog.discover().accounts().items():
@@ -139,9 +139,9 @@ class AccountAvailabilityTests(unittest.TestCase):
 
     def test_service_key_and_user_id_are_both_required(self):
         for adapter, key, user in (
-            (claude, "ANTHROPIC_ADMIN_KEY", "TOKEN_REWIND_CLAUDE_ACTOR_ID"),
-            (cursor, "TOKEN_REWIND_CURSOR_KEY", "TOKEN_REWIND_CURSOR_USER_ID"),
-            (opencode, "TOKEN_REWIND_OPENCODE_KEY", "TOKEN_REWIND_OPENCODE_USER_ID"),
+            (claude, "ANTHROPIC_ADMIN_KEY", "TOKCAT_CLAUDE_ACTOR_ID"),
+            (cursor, "TOKCAT_CURSOR_KEY", "TOKCAT_CURSOR_USER_ID"),
+            (opencode, "TOKCAT_OPENCODE_KEY", "TOKCAT_OPENCODE_USER_ID"),
         ):
             with self.subTest(adapter=adapter.__name__), patch.dict(os.environ, {}):
                 self.assertFalse(adapter.auto_available(detected=True))

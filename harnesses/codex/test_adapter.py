@@ -3,7 +3,7 @@ import json
 from harnesses.codex import adapter
 from harnesses.codex.fixtures import row
 from tests.helpers import AdapterTestCase, Event
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 
 class CodexTests(AdapterTestCase):

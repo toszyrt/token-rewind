@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from harnesses._shared.cline_logs import scan_tasks
-from token_rewind.contracts import EventSink
+from tokcat.contracts import EventSink
 
 ID = "roo_code"
 NAME = "Roo Code"

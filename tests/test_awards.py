@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 from templates.shell_pixel.rhythm import GOLD, MINT, calendar_cells
 from templates.shell_pixel.test_renderer import sample_report
-from token_rewind.awards import award
-from token_rewind.i18n import language
-from token_rewind.markdown import _badge
+from tokcat.awards import award
+from tokcat.i18n import language
+from tokcat.markdown import _badge
 
 
 def sample(n=10):
@@ -59,10 +59,10 @@ class AwardTests(unittest.TestCase):
         for lang in ["en", "zh"]:
             with (
                 language(lang),
-                patch("token_rewind.cost.exchange_rate", return_value=(Decimal(5), "", "")),
+                patch("tokcat.cost.exchange_rate", return_value=(Decimal(5), "", "")),
             ):
                 self.assertEqual(award(r).level, 6)
-            with language(lang), patch("token_rewind.cost.exchange_rate", return_value=None):
+            with language(lang), patch("tokcat.cost.exchange_rate", return_value=None):
                 self.assertIsNone(award(r).level)
 
     def test_habits_from_recorded_evidence(self):

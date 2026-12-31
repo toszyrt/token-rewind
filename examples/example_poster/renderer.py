@@ -3,15 +3,15 @@
 from pathlib import Path
 
 from templates.shell_pixel.canvas import Canvas, score
-from token_rewind.contracts import Report
-from token_rewind.i18n import text
+from tokcat.contracts import Report
+from tokcat.i18n import text
 
 PAPER, INK, ACCENT = "FFFAE9", "172E32", "D94522"
 
 
 def render(report: Report, output: Path) -> None:
     page = Canvas(1080, 1920, PAPER)
-    page.text(540, 150, "TOKEN REWIND", 8, INK, align="center", gap=12)
+    page.text(540, 150, "TOKCAT", 8, INK, align="center", gap=12)
     score(page, 540, 400, report["year"], 38, ACCENT)
     for x in range(96, 984, 40):
         page.rect(x, 638, 20, 8, INK)

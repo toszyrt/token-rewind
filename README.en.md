@@ -1,6 +1,6 @@
-# Token Rewind
+# Tokcat
 
-[简体中文](README.md) · [Browser Playground](https://toszyrt.github.io/token-rewind/)
+[简体中文](README.md) · [Browser Playground](https://toszyrt.github.io/tokcat/)
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-5df8cd?style=flat-square&labelColor=161d3e)](pyproject.toml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero%20(pure%20stdlib)-ffcf68?style=flat-square&labelColor=161d3e)](templates/shell_pixel/canvas.py)
@@ -37,36 +37,36 @@ Turn a year with **Codex, Claude Code, Antigravity, Gemini CLI, Copilot, Cline, 
 Works out of the box with Codex, Claude Code, and Antigravity:
 
 ```text
-Use https://github.com/toszyrt/token-rewind to make my annual AI coding poster from local logs and authorized accounts.
+Use https://github.com/toszyrt/tokcat to make my annual AI coding poster from local logs and authorized accounts.
 ```
 
-Token Rewind scans local logs first, then fills missing days online using existing access. Local records always take priority for each assistant and day, failures preserve local results, and **no local logs are ever uploaded**. For an offline-only report, add “use local records only”.
+Tokcat scans local logs first, then fills missing days online using existing access. Local records always take priority for each assistant and day, failures preserve local results, and **no local logs are ever uploaded**. For an offline-only report, add “use local records only”.
 
 ### Option 2: Run in a terminal
 
 Requires Python 3.11+ with zero external packages. Outputs PNG poster(s), a Markdown breakdown, and a schema-1 JSON summary into `wrapped/`:
 
 ```sh
-# From the repo root (or `uvx token-rewind --lang en` once published to PyPI)
-python3 -B -m token_rewind --lang en                       # Default Shell Pixel poster
-python3 -B -m token_rewind --lang en --template all        # Render all 3 styles at once
-python3 -B -m token_rewind --lang en --template receipt    # Retro thermal receipt poster
-python3 -B -m token_rewind --lang en --template pixel-card # 16:9 widescreen card (X / GitHub)
-python3 -B -m token_rewind --lang en --terminal            # 24-bit ANSI terminal card + heatmap
-python3 -B -m token_rewind --lang en --offline             # Local logs only
+# From the repo root (or `uvx tokcat --lang en` once published to PyPI)
+python3 -B -m tokcat --lang en                       # Default Shell Pixel poster
+python3 -B -m tokcat --lang en --template all        # Render all 3 styles at once
+python3 -B -m tokcat --lang en --template receipt    # Retro thermal receipt poster
+python3 -B -m tokcat --lang en --template pixel-card # 16:9 widescreen card (X / GitHub)
+python3 -B -m tokcat --lang en --terminal            # 24-bit ANSI terminal card + heatmap
+python3 -B -m tokcat --lang en --offline             # Local logs only
 ```
 
 Handy flags:
 - Select a year or limit assistants: `--year 2026 --only codex claude_code antigravity`
 - **Personal Cursor CSV import**: Export your usage CSV from Cursor's dashboard and merge it offline:
   ```sh
-  python3 -B -m token_rewind --lang en --history cursor /path/to/usage-events.csv
+  python3 -B -m tokcat --lang en --history cursor /path/to/usage-events.csv
   ```
-- Instant zero-log demo: `python3 -B -m token_rewind --lang en --from-summary examples/report.json --template all --terminal --out wrapped/demo`
+- Instant zero-log demo: `python3 -B -m tokcat --lang en --from-summary examples/report.json --template all --terminal --out wrapped/demo`
 
 ### Option 3: Zero-backend browser studio
 
-Open the [Browser Studio](https://toszyrt.github.io/token-rewind/) (or open [docs/index.html](docs/index.html) directly offline):
+Open the [Browser Studio](https://toszyrt.github.io/tokcat/) (or open [docs/index.html](docs/index.html) directly offline):
 - Drop your local `wrapped-2026-en.json` — **100% client-side canvas rendering, nothing ever leaves your browser**;
 - Switch between all 3 poster styles & Chinese/English, toggle **Shy Mode** (hide API cost, anonymize models, hide sign-off time);
 - Calculate your **Subscription ROI multiplier**, download a crisp PNG, or copy a ready-to-post share caption.

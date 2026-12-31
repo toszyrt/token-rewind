@@ -6,7 +6,7 @@ from datetime import timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from token_rewind.metrics import Sink
+from tokcat.metrics import Sink
 
 from . import adapter
 

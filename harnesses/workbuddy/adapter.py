@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from harnesses._shared.usage import request_split
-from token_rewind.contracts import EventSink
+from tokcat.contracts import EventSink
 
 ID = "workbuddy"
 MARKERS = (".workbuddy/projects",)

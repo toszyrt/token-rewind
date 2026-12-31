@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "token-rewind"
+name = "tokcat"
 version = "0.2.0"
 description = "Turn a year with coding assistants into pixel-art posters, cyber receipts, and widescreen cards — pure Python stdlib, zero dependencies."
 readme = "README.en.md"
@@ -37,15 +37,15 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/toszyrt/token-rewind"
-Repository = "https://github.com/toszyrt/token-rewind"
-Issues = "https://github.com/toszyrt/token-rewind/issues"
+Homepage = "https://github.com/toszyrt/tokcat"
+Repository = "https://github.com/toszyrt/tokcat"
+Issues = "https://github.com/toszyrt/tokcat/issues"
 
 [project.scripts]
-token-rewind = "token_rewind.cli:main"
+tokcat = "tokcat.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["token_rewind", "harnesses", "templates"]
+packages = ["tokcat", "harnesses", "templates"]
 exclude = [
     "**/test_*.py",
     "**/previews/**",

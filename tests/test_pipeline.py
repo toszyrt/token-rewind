@@ -12,8 +12,8 @@ from pathlib import Path
 from harnesses.codex.fixtures import legacy, row
 from templates.shell_pixel import renderer as shell_pixel
 from templates.shell_pixel import style
-from token_rewind.collect import collect
-from token_rewind.metrics import Sink, summarize
+from tokcat.collect import collect
+from tokcat.metrics import Sink, summarize
 
 UTC = timezone.utc
 TZ = timezone(timedelta(hours=8))
@@ -90,7 +90,7 @@ class PipelineTests(unittest.TestCase):
         self.assertGreater(height, width)
 
     def test_round_trip_uses_no_profile(self):
-        from token_rewind.cli import main
+        from tokcat.cli import main
 
         (self.logs / "s.jsonl").write_text(legacy("2025-02-01T00:00:00Z", 20, 20, 10))
         a, b = self.home / "out", self.home / "new"
@@ -125,7 +125,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual((a / name).read_bytes(), (b / name).read_bytes())
 
     def test_existing_files_survive_rerender(self):
-        from token_rewind.cli import main
+        from tokcat.cli import main
 
         (self.logs / "s.jsonl").write_text(legacy("2025-02-01T00:00:00Z", 20, 20, 10))
         old = self.home / "wrapped-2025-shell-pixel-details.png"

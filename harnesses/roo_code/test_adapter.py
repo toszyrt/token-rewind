@@ -2,7 +2,7 @@ import json
 
 from harnesses.roo_code import adapter
 from tests.helpers import AdapterTestCase, Event, editor_request
-from token_rewind.contracts import TokenSplit
+from tokcat.contracts import TokenSplit
 
 
 class RooCodeTests(AdapterTestCase):

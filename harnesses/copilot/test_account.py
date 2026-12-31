@@ -5,7 +5,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from harnesses.copilot import account
-from token_rewind.accounts import AccountError
+from tokcat.accounts import AccountError
 
 NOW = datetime(2026, 12, 24, tzinfo=timezone.utc)
 LOGIN = "demo-user"
